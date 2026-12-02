@@ -11,3 +11,6 @@ logs/
 Thumbs.db
 .vscode/
 .idea/
+
+# SQLite database
+*.db
