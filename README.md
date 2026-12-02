@@ -4,6 +4,8 @@ Backend for a draw-and-guess website, built with Express for the Full Stack Node
 
 ## Setup
 
+In `server/`
+
 ```sh
 npm install
 cp .env.example .env
