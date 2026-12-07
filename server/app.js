@@ -13,7 +13,17 @@ const server = http.createServer(app);
 const io = new Server(server);
 
 io.on("connection", (socket) => {
-  socket.on("disconnect", () => {});
+  const user = socket.request.session.user;
+  if (!user) {
+    socket.disconnect();
+    return;
+  }
+  socket.on("join-game", (groupId) => {
+    const room = `group-${groupId}`;
+    socket.join(room);
+    socket.data.room = room;
+    io.to(room).emit("player-joined", user.username);
+  });
 });
 
 app.use(express.json());
