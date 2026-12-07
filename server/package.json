@@ -8,7 +8,8 @@
     "start": "node app.js",
     "start-dev": "nodemon app.js",
     "lint": "eslint .",
-    "lint-fix": "eslint . --fix"
+    "lint-fix": "eslint . --fix",
+    "create-database": "node database/createDatabase.js --create-database"
   },
   "license": "MIT",
   "dependencies": {
@@ -18,7 +19,8 @@
     "express": "^5.2.1",
     "express-rate-limit": "^8.7.5",
     "express-session": "^1.19.0",
-    "nodemailer": "^10.6.2"
+    "nodemailer": "^10.6.2",
+    "socket.io": "^4.8.4"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

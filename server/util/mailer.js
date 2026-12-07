@@ -10,10 +10,10 @@ const transporter = nodemailer.createTransport({
 
 export async function sendWelcomeEmail(email, username) {
   const info = await transporter.sendMail({
-    from: '"Idk" <idk@example.com>',
+    from: '"DrawAndGuessInc" <DrawAndGuessInc@example.com>',
     to: email,
-    subject: "Welcome i guess",
-    text: `Welcome ${username}, idk what this site is yet but ill let u know when i know.`,
+    subject: "Welcome to Draw and Guess",
+    text: `Welcome ${username}, to our super cool awesome draw and guess website.`,
   });
-  console.log("Preview:", nodemailer.getTestMessageUrl(info));
+  return info;
 }
