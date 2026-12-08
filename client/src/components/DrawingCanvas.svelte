@@ -12,9 +12,13 @@
     ctx = canvas.getContext("2d");
     socket.on("draw-line", drawLine);
     socket.on("draw-history", drawHistory);
+    socket.on("your-turn", clearCanvas);
+    socket.on("round-started", clearCanvas);
     return () => {
       socket.off("draw-line", drawLine);
       socket.off("draw-history", drawHistory);
+      socket.off("your-turn", clearCanvas);
+      socket.off("round-started", clearCanvas);
     };
   });
 
@@ -29,6 +33,10 @@
     ctx.moveTo(line.fromX, line.fromY);
     ctx.lineTo(line.toX, line.toY);
     ctx.stroke();
+  }
+
+  function clearCanvas() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
   }
 
   function drawHistory(lines) {
