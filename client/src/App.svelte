@@ -5,7 +5,7 @@
   import Home from "./pages/Home.svelte";
   import Login from "./pages/Login.svelte";
   import { Toaster, toast } from "svelte-sonner";
-  import { fetchPost } from "./util/fetch.js";
+  import { fetchPost, fetchDelete } from "./util/fetch.js";
   import Signup from "./pages/Signup.svelte";
   import Profile from "./pages/Profile.svelte";
   import Admin from "./pages/Admin.svelte";
@@ -30,6 +30,19 @@
       navigate("/");
     }
   }
+
+  async function deleteUser() {
+    const result = await fetchDelete("/api/users");
+
+    if (result.errorMessage) {
+      toast.error(result.errorMessage);
+    } else {
+      user.set(null);
+      toast.success("User Deleted!");
+      navigate("/");
+    }
+  }
+
 </script>
 
 <h1>Draw and Guess</h1>
@@ -41,6 +54,7 @@
     {#if $user}
       <span>Welcome {$user.username} </span>
       <button onclick={logout}>Logout</button>
+      <button onclick={deleteUser}>Delete User</button>
       <Link to="/profile">Profile</Link>
 
       {#if $user.role === "admin"}

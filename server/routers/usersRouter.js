@@ -40,8 +40,6 @@ try {
 
   result = db.prepare("DELETE FROM users WHERE id = ?").run(sessionUserId);
 
-  res.status(200).send({data: result});
-  
   } catch {
 
     return res.status(500).send({ errorMessage: "User was not deleted."});
@@ -53,6 +51,7 @@ try {
       return res.status(500).send({ errorMessage: "Something went wrong" });
     }
     res.clearCookie("connect.sid");
+    res.status(200).send({data: result});
   });
 
 });
