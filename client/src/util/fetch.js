@@ -16,3 +16,11 @@ export async function fetchPost(endpoint, body) {
   });
   return await response.json();
 }
+
+export async function fetchDelete(url) {
+  const response = await fetch(url, {
+    method: "DELETE",
+    credentials: "include",
+  });
+  return await response.json();
+}

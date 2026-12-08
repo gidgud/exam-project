@@ -5,7 +5,7 @@ import db from "../database/connection.js";
 
 const router = Router();
 
-router.get("/api/groups/:groupId/dashboard", isAuthenticated, (req, res) => {
+router.get("/api/groups/:groupId/users", isAuthenticated, (req, res) => {
 
 const groupId = Number(req.params.groupId);
 
@@ -21,6 +21,22 @@ try {
     res.status(500).send({ errorMessage: "Could not find users."});
 
 };
+});
+
+router.get("/api/groups", isAuthenticated, (req, res) => {
+
+    const sessionUserId = req.session.user.id;
+
+    try {
+
+        const result = db.prepare("SELECT * FROM groups JOIN users_group ON groups.id = users_group.group_id WHERE users_group.user_id = ?").all(sessionUserId);
+
+        res.status(200).send({ data: result})
+
+    } catch {
+        res.status(500).send({ errorMessage: "Could not find groups."});
+    }
+
 });
 
 router.post("/api/groups", isAuthenticated, (req, res) => {
@@ -77,36 +93,7 @@ try {
     
 } });
 
-router.delete("/api/groups/:groupId", isAuthenticated, (req, res) => {
-
-    const groupId = Number(req.params.groupId);
-    const ownerId = Number(req.session.user.id);
-
-    try {
-
-        const group = db
-            .prepare("SELECT owner_id FROM groups WHERE id = ?")
-            .get(groupId);
-
-        if(!group) {
-            return res.status(404).send({ errorMessage: "Group not found." });
-        };    
-
-        if(group.owner_id !== ownerId) {
-            return res.status(403).send({ errorMessage: "Not authorized to delete group." });
-        };    
-
-        db.prepare("DELETE FROM groups WHERE id = ?").run(groupId);
-
-        res.status(200).send({ data: groupId }); 
-
-    } catch {
-        res.status(500).send({ errorMessage: "Could not delete group."});
-    }
-
-});
-
-router.post("/api/groups/users", isAuthenticated, (req, res) => {
+router.post("/api/groups/join", isAuthenticated, (req, res) => {
 
     const inviteCode = req.body.inviteCode;
     const sessionUserId = Number(req.session.user.id);
@@ -142,6 +129,37 @@ router.post("/api/groups/users", isAuthenticated, (req, res) => {
     };
 
 });
+
+router.delete("/api/groups/:groupId", isAuthenticated, (req, res) => {
+
+    const groupId = Number(req.params.groupId);
+    const ownerId = Number(req.session.user.id);
+
+    try {
+
+        const group = db
+            .prepare("SELECT owner_id FROM groups WHERE id = ?")
+            .get(groupId);
+
+        if(!group) {
+            return res.status(404).send({ errorMessage: "Group not found." });
+        };    
+
+        if(group.owner_id !== ownerId) {
+            return res.status(403).send({ errorMessage: "Not authorized to delete group." });
+        };    
+
+        db.prepare("DELETE FROM groups WHERE id = ?").run(groupId);
+
+        res.status(200).send({ data: groupId }); 
+
+    } catch {
+        res.status(500).send({ errorMessage: "Could not delete group."});
+    }
+
+});
+
+
 
 router.delete("/api/groups/:groupId/users/:userId", isAuthenticated, (req, res) => {
 
