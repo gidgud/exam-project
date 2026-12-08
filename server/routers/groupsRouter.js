@@ -7,6 +7,24 @@ const router = Router();
 
 // ================================ GROUPS END POINTS =========================================
 
+router.get("/api/groups/:groupId/dashboard", isAuthenticated, (req, res) => {
+
+const groupId = Number(req.params.groupId);
+
+try {
+
+    const result = db
+    .prepare("SELECT users.id, users.username FROM user_groups JOIN users ON user_groups.user_id = users.id WHERE user_groups.group_id = ?")
+    .all(groupId);
+
+    res.status(200).send( {data: result} );
+
+} catch {
+    res.status(500).send({ errorMessage: "Could not find users."});
+
+};
+});
+
 router.post("/api/groups", isAuthenticated, (req, res) => {
 
 const name = req.body.name;
@@ -60,9 +78,9 @@ try {
     
 } });
 
-router.delete("/api/groups", isAuthenticated, (req, res) => {
+router.delete("/api/groups/:groupId", isAuthenticated, (req, res) => {
 
-    const groupId = Number(req.body.groupId);
+    const groupId = Number(req.params.groupId);
     const ownerId = Number(req.session.user.id);
 
     try {
@@ -141,10 +159,10 @@ router.post("/api/user_groups", isAuthenticated, (req, res) => {
 
 });
 
-router.delete("/api/user_groups", isAuthenticated, (req, res) => {
+router.delete("/api/groups/:groupId/users/:userId", isAuthenticated, (req, res) => {
 
-    const userId = Number(req.body.userId);
-    const groupId = Number(req.body.groupId);
+    const groupId = Number(req.params.groupId);
+    const userId = Number(req.params.userId);
     const sessionUserId = Number(req.session.user.id);
 
     try{
