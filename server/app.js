@@ -6,15 +6,14 @@ import rateLimit from "express-rate-limit";
 import path from "path";
 import http from "http";
 import { Server } from "socket.io";
+import gameSockets from "./sockets/gameSockets.js";
 
 const app = express();
 
 const server = http.createServer(app);
 const io = new Server(server);
 
-io.on("connection", (socket) => {
-  socket.on("disconnect", () => {});
-});
+gameSockets(io);
 
 app.use(express.json());
 
