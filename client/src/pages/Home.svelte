@@ -2,19 +2,19 @@
   import io from "socket.io-client";
 
   const socket = io();
-  const players = $state([]);
+  let players = $state([]);
 
   socket.emit("join-game", 1);
 
-  socket.on("player-joined", (username) => {
-    players.push(username);
+  socket.on("player-updated", (list) => {
+    players = list;
   });
 </script>
 
 <h2>Home</h2>
 
 <ul>
-  {#each players as player (player)}
-    <li>{player}</li>
+  {#each players as player (player.id)}
+    <li>{player.username}</li>
   {/each}
 </ul>
