@@ -44,7 +44,7 @@ try {
   
   } catch {
 
-    res.status(500).send({ errorMessage: "User was not deleted."});
+    return res.status(500).send({ errorMessage: "User was not deleted."});
 
   };
 
