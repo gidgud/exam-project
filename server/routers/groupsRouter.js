@@ -12,7 +12,7 @@ const groupId = Number(req.params.groupId);
 try {
 
     const result = db
-    .prepare("SELECT users.id, users.username FROM user_groups JOIN users ON user_groups.user_id = users.id WHERE user_groups.group_id = ?")
+    .prepare("SELECT users.id, users.username FROM users_groups JOIN users ON users_groups.user_id = users.id WHERE users_groups.group_id = ?")
     .all(groupId);
 
     res.status(200).send({ data: result });
@@ -54,7 +54,7 @@ try {
         const groupId = result.lastInsertRowid;
 
         db
-        .prepare("INSERT INTO user_groups (user_id, group_id) VALUES (?, ?)")
+        .prepare("INSERT INTO users_group (user_id, group_id) VALUES (?, ?)")
         .run(ownerId, groupId);
 
     return groupId;
@@ -122,7 +122,7 @@ router.post("/api/groups/users", isAuthenticated, (req, res) => {
         }   
 
         const existingMember = db
-            .prepare("SELECT * FROM user_groups WHERE user_id = ? AND group_id = ?")
+            .prepare("SELECT * FROM users_group WHERE user_id = ? AND group_id = ?")
             .get(sessionUserId, group.id);
 
         if (existingMember) {
@@ -130,7 +130,7 @@ router.post("/api/groups/users", isAuthenticated, (req, res) => {
         };
 
         const result = db
-            .prepare("INSERT INTO user_groups (user_id, group_id) VALUES (?, ?)")
+            .prepare("INSERT INTO users_groups (user_id, group_id) VALUES (?, ?)")
             .run(sessionUserId, group.id);
 
         res.status(201).send({ data: { id: result.lastInsertRowid } });
@@ -168,7 +168,7 @@ router.delete("/api/groups/:groupId/users/:userId", isAuthenticated, (req, res) 
         }
 
         const result = db
-            .prepare("DELETE FROM user_groups WHERE user_id = ? AND group_id = ?")
+            .prepare("DELETE FROM users_group WHERE user_id = ? AND group_id = ?")
             .run(userId, groupId);
 
         if (result.changes === 0) {
