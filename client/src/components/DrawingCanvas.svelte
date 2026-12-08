@@ -4,6 +4,7 @@
   let canvas;
   let ctx;
   let drawing = false;
+  let isDrawer = false;
   let lastX = 0;
   let lastY = 0;
   const { socket } = $props();
@@ -12,17 +13,20 @@
     ctx = canvas.getContext("2d");
     socket.on("draw-line", drawLine);
     socket.on("draw-history", drawHistory);
-    socket.on("your-turn", clearCanvas);
-    socket.on("round-started", clearCanvas);
+    socket.on("your-turn", yourTurn);
+    socket.on("round-started", roundStarted);
     return () => {
       socket.off("draw-line", drawLine);
       socket.off("draw-history", drawHistory);
-      socket.off("your-turn", clearCanvas);
-      socket.off("round-started", clearCanvas);
+      socket.off("your-turn", yourTurn);
+      socket.off("round-started", roundStarted);
     };
   });
 
   function startDrawing(event) {
+    if (!isDrawer) {
+      return;
+    }
     drawing = true;
     lastX = event.offsetX;
     lastY = event.offsetY;
@@ -37,6 +41,16 @@
 
   function clearCanvas() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+
+  function yourTurn() {
+    clearCanvas();
+    isDrawer = true;
+  }
+
+  function roundStarted() {
+    clearCanvas();
+    isDrawer = false;
   }
 
   function drawHistory(lines) {
