@@ -29,7 +29,23 @@ router.get("/api/groups", isAuthenticated, (req, res) => {
 
     try {
 
-        const result = db.prepare("SELECT * FROM groups JOIN users_group ON groups.id = users_group.group_id WHERE users_group.user_id = ?").all(sessionUserId);
+        const result = db
+        .prepare(`
+            SELECT 
+            groups.*,
+            owner.username AS owner_username,
+            (
+            SELECT GROUP_CONCAT(member.username, ', ')
+            FROM users_group ug
+            JOIN users member ON ug.user_id = member.id
+            WHERE ug.group_id = groups.id
+            ) AS members
+            FROM groups
+            JOIN users_group ON groups.id = users_group.group_id
+            LEFT JOIN users owner ON groups.owner_id = owner.id
+            WHERE users_group.user_id = ?
+            `)
+        .all(sessionUserId);
 
         res.status(200).send({ data: result})
 
