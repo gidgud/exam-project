@@ -9,6 +9,7 @@
   import Signup from "./pages/Signup.svelte";
   import Profile from "./pages/Profile.svelte";
   import Admin from "./pages/Admin.svelte";
+  import Groups from "./pages/Groups.svelte";
 
   onMount(async () => {
     const response = await fetch("/api/auth/me");
@@ -42,6 +43,7 @@
       <span>Welcome {$user.username} </span>
       <button onclick={logout}>Logout</button>
       <Link to="/profile">Profile</Link>
+      <Link to="/groups">Groups</Link> 
 
       {#if $user.role === "admin"}
         <Link to="/admin">Admin</Link>
@@ -60,6 +62,16 @@
       <p>Loading</p>
     {:else if $user}
       <Profile />
+    {:else}
+      <Login />
+    {/if}
+  </Route>
+
+  <Route path="/groups">
+    {#if !$authChecked}
+      <p>Loading</p>
+    {:else if $user}
+      <Groups />
     {:else}
       <Login />
     {/if}
