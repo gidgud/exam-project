@@ -1,5 +1,6 @@
 <script>
   import io from "socket.io-client";
+  import DrawingCanvas from "../components/DrawingCanvas.svelte";
 
   const socket = io();
   let players = $state([]);
@@ -27,3 +28,5 @@
 {:else}
   <p>{warning}</p>
 {/if}
+
+<DrawingCanvas />
