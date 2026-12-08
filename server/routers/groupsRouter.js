@@ -12,7 +12,7 @@ const groupId = Number(req.params.groupId);
 try {
 
     const result = db
-    .prepare("SELECT users.id, users.username FROM users_groups JOIN users ON users_groups.user_id = users.id WHERE users_groups.group_id = ?")
+    .prepare("SELECT users.id, users.username FROM users_group JOIN users ON users_group.user_id = users.id WHERE users_group.group_id = ?")
     .all(groupId);
 
     res.status(200).send({ data: result });
@@ -130,7 +130,7 @@ router.post("/api/groups/users", isAuthenticated, (req, res) => {
         };
 
         const result = db
-            .prepare("INSERT INTO users_groups (user_id, group_id) VALUES (?, ?)")
+            .prepare("INSERT INTO users_group (user_id, group_id) VALUES (?, ?)")
             .run(sessionUserId, group.id);
 
         res.status(201).send({ data: { id: result.lastInsertRowid } });
