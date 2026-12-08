@@ -5,8 +5,6 @@ import db from "../database/connection.js";
 
 const router = Router();
 
-// ================================ GROUPS END POINTS =========================================
-
 router.get("/api/groups/:groupId/dashboard", isAuthenticated, (req, res) => {
 
 const groupId = Number(req.params.groupId);
@@ -17,7 +15,7 @@ try {
     .prepare("SELECT users.id, users.username FROM user_groups JOIN users ON user_groups.user_id = users.id WHERE user_groups.group_id = ?")
     .all(groupId);
 
-    res.status(200).send( {data: result} );
+    res.status(200).send({ data: result });
 
 } catch {
     res.status(500).send({ errorMessage: "Could not find users."});
@@ -61,7 +59,7 @@ try {
 
     return groupId;
 
-    })
+    });
 
     const groupId = createGroup();
 
@@ -70,7 +68,8 @@ try {
             id: groupId, 
             name, 
             inviteCode, 
-            ownerId } });
+            ownerId } 
+        });
     
 } catch {
 
@@ -90,12 +89,12 @@ router.delete("/api/groups/:groupId", isAuthenticated, (req, res) => {
             .get(groupId);
 
         if(!group) {
-            return res.status(404).send({ errorMessage: "Group not found." })
-        }    
+            return res.status(404).send({ errorMessage: "Group not found." });
+        };    
 
         if(group.owner_id !== ownerId) {
             return res.status(403).send({ errorMessage: "Not authorized to delete group." });
-        }    
+        };    
 
         const deleteGroup = db.transaction(() => {
 
@@ -111,16 +110,13 @@ router.delete("/api/groups/:groupId", isAuthenticated, (req, res) => {
 
         deleteGroup();
 
-        res.status(200).send( {data: groupId} ); 
+        res.status(200).send({ data: groupId }); 
 
     } catch {
         res.status(500).send({ errorMessage: "Could not delete group."});
     }
 
 });
-
-
-// ================================ USER GROUPS END POINTS============================================
 
 router.post("/api/groups/users", isAuthenticated, (req, res) => {
 
@@ -191,7 +187,11 @@ router.delete("/api/groups/:groupId/users/:userId", isAuthenticated, (req, res) 
             return res.status(404).send({ errorMessage: "User not found in group." });
         }
 
-        res.status(200).send({ data: { userId, groupId } });
+        res.status(200).send({
+            data: { 
+                userId, 
+                groupId 
+            } });
 
     } catch {
         
