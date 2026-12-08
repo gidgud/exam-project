@@ -35,6 +35,7 @@ export default function gameSockets(io) {
         .players.set(socket.id, { id: user.id, username: user.username });
 
       io.to(room).emit("player-updated", [...rooms.get(room).players.values()]);
+      socket.emit("draw-history", rooms.get(room).lines);
     });
 
     socket.on("draw-line", (line) => {
@@ -42,6 +43,7 @@ export default function gameSockets(io) {
       if (!room) {
         return;
       }
+      rooms.get(room).lines.push(line);
       socket.to(room).emit("draw-line", line);
     });
 

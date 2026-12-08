@@ -11,7 +11,11 @@
   onMount(() => {
     ctx = canvas.getContext("2d");
     socket.on("draw-line", drawLine);
-    return () => socket.off("draw-line", drawLine);
+    socket.on("draw-history", drawHistory);
+    return () => {
+      socket.off("draw-line", drawLine);
+      socket.off("draw-history", drawHistory);
+    };
   });
 
   function startDrawing(event) {
@@ -25,6 +29,10 @@
     ctx.moveTo(line.fromX, line.fromY);
     ctx.lineTo(line.toX, line.toY);
     ctx.stroke();
+  }
+
+  function drawHistory(lines) {
+    lines.forEach(drawLine);
   }
 
   function draw(event) {
