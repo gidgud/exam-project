@@ -29,4 +29,4 @@
   <p>{warning}</p>
 {/if}
 
-<DrawingCanvas />
+<DrawingCanvas {socket} />

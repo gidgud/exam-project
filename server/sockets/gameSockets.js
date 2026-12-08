@@ -35,6 +35,14 @@ export default function gameSockets(io) {
       io.to(room).emit("player-updated", [...rooms.get(room).values()]);
     });
 
+    socket.on("draw-line", (line) => {
+      const room = socket.data.room;
+      if (!room) {
+        return;
+      }
+      socket.to(room).emit("draw-line", line);
+    });
+
     socket.on("disconnect", () => {
       const room = socket.data.room;
 
