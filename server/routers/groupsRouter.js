@@ -122,7 +122,7 @@ router.delete("/api/groups/:groupId", isAuthenticated, (req, res) => {
 
 // ================================ USER GROUPS END POINTS============================================
 
-router.post("/api/user_groups", isAuthenticated, (req, res) => {
+router.post("/api/groups/users", isAuthenticated, (req, res) => {
 
     const inviteCode = req.body.inviteCode;
     const sessionUserId = Number(req.session.user.id);
