@@ -74,6 +74,29 @@ export default function gameSockets(io) {
       socket.to(room).emit("draw-line", line);
     });
 
+    socket.on("guess", (guess) => {
+      const room = socket.data.room;
+      if (!room) {
+        return;
+      }
+      const game = rooms.get(room);
+      if (!game.word) return;
+      if (socket.id === game.drawerId) return;
+      if (typeof guess !== "string" || guess.length > 50) return;
+
+      const cleaned = guess.trim();
+      if (cleaned === "") return;
+
+      if (cleaned.toLowerCase() === game.word.toLowerCase()) {
+        io.to(room).emit("correct-guess", { username: user.username });
+      } else {
+        io.to(room).emit("chat-message", {
+          username: user.username,
+          text: cleaned,
+        });
+      }
+    });
+
     socket.on("disconnect", () => {
       const room = socket.data.room;
 
