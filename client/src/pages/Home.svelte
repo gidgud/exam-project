@@ -6,6 +6,8 @@
   let players = $state([]);
   let warning = $state("");
   let roundInfo = $state("");
+  const messages = $state([]);
+  let guessText = $state("");
 
   socket.emit("join-game", 1);
 
@@ -29,8 +31,22 @@
       "_".repeat(message.wordLength);
   });
 
+  socket.on("chat-message", (message) => {
+    messages.push(message.username + " guessed: " + message.text);
+  });
+
+  socket.on("correct-guess", (message) => {
+    messages.push(message.username + " guessed the word!");
+  });
+
   function startRound() {
     socket.emit("start-round");
+  }
+
+  function guess(event) {
+    event.preventDefault();
+    socket.emit("guess", guessText);
+    guessText = "";
   }
 </script>
 
@@ -48,4 +64,13 @@
   <p>{warning}</p>
 {/if}
 
+{#each messages as message, index (index)}
+  <p>{message}</p>
+{/each}
+
 <DrawingCanvas {socket} />
+
+<form onsubmit={guess}>
+  <input bind:value={guessText} />
+  <button type="submit">Guess</button>
+</form>
