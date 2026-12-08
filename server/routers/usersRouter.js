@@ -60,11 +60,15 @@ try {
   });
 
   const deletedUser = deleteUser();
-
-  req.session.destroy();
-  res.clearCookie('connect.sid');
-  res.status(200).send({data: deletedUser});
-
+  
+  req.session.destroy((error) => {
+    if (error) {
+      return res.status(500).send({ errorMessage: "Something went wrong" });
+    }
+    res.clearCookie("connect.sid");
+    res.status(200).send({data: deletedUser});
+  });
+  
   } catch {
 
     res.status(500).send({ errorMessage: "User was not deleted."});
