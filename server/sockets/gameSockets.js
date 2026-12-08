@@ -27,12 +27,14 @@ export default function gameSockets(io) {
       socket.data.room = room;
 
       if (!rooms.has(room)) {
-        rooms.set(room, new Map());
+        rooms.set(room, { players: new Map(), lines: [] });
       }
 
-      rooms.get(room).set(socket.id, { id: user.id, username: user.username });
+      rooms
+        .get(room)
+        .players.set(socket.id, { id: user.id, username: user.username });
 
-      io.to(room).emit("player-updated", [...rooms.get(room).values()]);
+      io.to(room).emit("player-updated", [...rooms.get(room).players.values()]);
     });
 
     socket.on("draw-line", (line) => {
@@ -50,11 +52,13 @@ export default function gameSockets(io) {
         return;
       }
 
-      rooms.get(room).delete(socket.id);
-      if (rooms.get(room).size === 0) {
+      rooms.get(room).players.delete(socket.id);
+      if (rooms.get(room).players.size === 0) {
         rooms.delete(room);
       } else {
-        io.to(room).emit("player-updated", [...rooms.get(room).values()]);
+        io.to(room).emit("player-updated", [
+          ...rooms.get(room).players.values(),
+        ]);
       }
     });
   });
