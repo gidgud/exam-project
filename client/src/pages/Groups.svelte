@@ -2,22 +2,25 @@
 
 import { onMount } from "svelte";
 import { toast } from "svelte-sonner";
-import { fetchGet, fetchPost } from "../util/fetch.js";
+import { fetchGet, fetchPost, fetchDelete } from "../util/fetch.js";
+import { user } from "../stores/userStore.js";
 
 let groups = $state([]);
 
-onMount(async () => {
+async function loadGroups() {
     const result = await fetchGet("/api/groups");
     if (result.errorMessage) {
       toast.error(result.errorMessage);
     } else {
       groups = result.data;
     }
-  });
+}
 
-  let name = $state("");
+onMount(loadGroups);
 
-  async function createGroup(event) {
+let name = $state("");
+
+async function createGroup(event) {
     event.preventDefault();
     const result = await fetchPost("/api/groups", {
       name
@@ -26,12 +29,13 @@ onMount(async () => {
       toast.error(result.errorMessage);
     } else {
       toast.success("Group created");
+      await loadGroups();
     }
   }
 
   let inviteCode = $state("");
 
-  async function joinGroup(event) {
+async function joinGroup(event) {
     event.preventDefault();
     const result = await fetchPost("/api/groups/join", {
       inviteCode
@@ -40,10 +44,34 @@ onMount(async () => {
       toast.error(result.errorMessage);
     } else {
       toast.success("Group joined");
+      await loadGroups();
+      
     }
+}
+
+async function deleteGroup(groupId) {
+  const result = await fetchDelete(`/api/groups/${groupId}`);
+  if (result.errorMessage) {
+    toast.error(result.errorMessage);
+  } else {
+    toast.success("Group deleted");
+    await loadGroups();
   }
+}
+
+async function leaveGroup(groupId) {
+  const result = await fetchDelete(`/api/groups/${groupId}/users/${$user.id}`);
+  if (result.errorMessage) {
+    toast.error(result.errorMessage);
+  } else {
+    toast.success("Left group");
+    await loadGroups();
+  }
+}
 
 </script>
+
+<h1>My Groups</h1>
 
 <form onsubmit={createGroup}>
   <input
@@ -67,9 +95,6 @@ onMount(async () => {
   <button type="submit">Join group</button>    
 </form>
 
-
-
-<h1>My Groups</h1>
 <table>
   <thead>
     <tr>
@@ -89,6 +114,13 @@ onMount(async () => {
         <td>{group.owner_username}</td>
         <td>{group.invite_code}</td>
         <td>{group.created_at}</td>
+        <td>
+  {#if $user?.id === group.owner_id}
+    <button onclick={() => deleteGroup(group.id)}>Delete</button>
+  {:else}
+    <button onclick={() => leaveGroup(group.id)}>Leave</button>
+  {/if}
+</td>
       </tr>
     {/each}
   </tbody>
