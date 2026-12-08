@@ -66,6 +66,10 @@ export default function gameSockets(io) {
       if (!room) {
         return;
       }
+      const game = rooms.get(room);
+      if (socket.id !== game.drawerId) {
+        return;
+      }
       rooms.get(room).lines.push(line);
       socket.to(room).emit("draw-line", line);
     });
