@@ -1,4 +1,5 @@
 import db from "../database/connection.js";
+import { words } from "../util/words.js";
 
 const rooms = new Map();
 
@@ -36,6 +37,28 @@ export default function gameSockets(io) {
 
       io.to(room).emit("player-updated", [...rooms.get(room).players.values()]);
       socket.emit("draw-history", rooms.get(room).lines);
+    });
+
+    socket.on("start-round", () => {
+      const room = socket.data.room;
+      if (!room) {
+        return;
+      }
+      const game = rooms.get(room);
+      game.lines = [];
+
+      const socketIds = [...game.players.keys()];
+      const drawerId = socketIds[Math.floor(Math.random() * socketIds.length)];
+      const word = words[Math.floor(Math.random() * words.length)];
+      game.drawerId = drawerId;
+      game.word = word;
+      io.to(drawerId).emit("your-turn", word);
+      io.to(room)
+        .except(drawerId)
+        .emit("round-started", {
+          drawer: game.players.get(drawerId).username,
+          wordLength: word.length,
+        });
     });
 
     socket.on("draw-line", (line) => {
