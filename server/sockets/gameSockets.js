@@ -1,3 +1,5 @@
+import db from "../database/connection.js";
+
 const rooms = new Map();
 
 export default function gameSockets(io) {
@@ -9,6 +11,17 @@ export default function gameSockets(io) {
     }
 
     socket.on("join-game", (groupId) => {
+      const membership = db
+        .prepare("SELECT 1 FROM users_group WHERE group_id = ? AND user_id = ?")
+        .get(groupId, user.id);
+
+      if (!membership) {
+        socket.emit("join-game-error", {
+          errorMessage: "You are not a member of this group",
+        });
+        return;
+      }
+
       const room = `group-${groupId}`;
       socket.join(room);
       socket.data.room = room;
