@@ -96,19 +96,7 @@ router.delete("/api/groups/:groupId", isAuthenticated, (req, res) => {
             return res.status(403).send({ errorMessage: "Not authorized to delete group." });
         };    
 
-        const deleteGroup = db.transaction(() => {
-
-        db
-        .prepare("DELETE FROM user_groups WHERE group_id = ?")
-        .run(groupId);
-
-        db
-        .prepare("DELETE FROM groups WHERE id = ?")
-        .run(groupId);
-
-        });
-
-        deleteGroup();
+        db.prepare("DELETE FROM groups WHERE id = ?").run(groupId);
 
         res.status(200).send({ data: groupId }); 
 

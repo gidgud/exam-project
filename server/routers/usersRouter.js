@@ -34,46 +34,26 @@ router.delete("/api/users", isAuthenticated, (req, res) => {
 
 const sessionUserId = req.session.user.id;
 
+let result;
+
 try {
 
-  const deleteUser = db.transaction(() => {
+  result = db.prepare("DELETE FROM users WHERE id = ?").run(sessionUserId);
 
-  db
-    .prepare("DELETE FROM user_groups WHERE group_id IN (SELECT id FROM groups WHERE owner_id = ?)")
-    .run(sessionUserId);
-
-  db
-    .prepare("DELETE FROM user_groups WHERE user_id = ?")
-    .run(sessionUserId);
-
-
-  db
-    .prepare("DELETE FROM groups WHERE owner_id = ?")
-    .run(sessionUserId);
-
-  const result = db
-    .prepare("DELETE FROM users WHERE id = ?")
-    .run(sessionUserId);
-
-  return result;
-
-  });
-
-  const deletedUser = deleteUser();
-  
-  req.session.destroy((error) => {
-    if (error) {
-      return res.status(500).send({ errorMessage: "Something went wrong" });
-    }
-    res.clearCookie("connect.sid");
-    res.status(200).send({data: deletedUser});
-  });
   
   } catch {
 
     res.status(500).send({ errorMessage: "User was not deleted."});
 
   };
+
+  req.session.destroy((error) => {
+    if (error) {
+      return res.status(500).send({ errorMessage: "Something went wrong" });
+    }
+    res.clearCookie("connect.sid");
+    res.status(200).send({data: result});
+  });
 
 });
 
