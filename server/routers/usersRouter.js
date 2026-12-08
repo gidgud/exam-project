@@ -30,4 +30,33 @@ router.get("/api/users", isAuthenticated, isAdmin, (req, res) => {
   }
 });
 
+router.delete("/api/users", isAuthenticated, (req, res) => {
+
+const sessionUserId = req.session.user.id;
+
+let result;
+
+try {
+
+  result = db.prepare("DELETE FROM users WHERE id = ?").run(sessionUserId);
+
+  res.status(200).send({data: result});
+  
+  } catch {
+
+    return res.status(500).send({ errorMessage: "User was not deleted."});
+
+  };
+
+  req.session.destroy((error) => {
+    if (error) {
+      return res.status(500).send({ errorMessage: "Something went wrong" });
+    }
+    res.clearCookie("connect.sid");
+  });
+
+});
+
+
+
 export default router;
