@@ -13,8 +13,6 @@ const name = req.body.name;
 const ownerId = Number(req.session.user.id);
 let inviteCode;
 
-
-
 try {
 
     while(!inviteCode) {
@@ -108,14 +106,14 @@ router.delete("/api/groups", isAuthenticated, (req, res) => {
 
 router.post("/api/user_groups", isAuthenticated, (req, res) => {
 
-    const groupId = Number(req.body.groupId);
+    const inviteCode = req.body.inviteCode;
     const sessionUserId = Number(req.session.user.id);
 
     try {
 
         const group = db
-            .prepare("SELECT owner_id FROM groups WHERE id = ?")
-            .get(groupId);
+            .prepare("SELECT * FROM groups WHERE invite_code = ?")
+            .get(inviteCode);
 
         if(!group) {
             return res.status(404).send({ errorMessage: "Group not found." });
@@ -123,7 +121,7 @@ router.post("/api/user_groups", isAuthenticated, (req, res) => {
 
         const existingMember = db
             .prepare("SELECT * FROM user_groups WHERE user_id = ? AND group_id = ?")
-            .get(sessionUserId, groupId);
+            .get(sessionUserId, group.id);
 
         if (existingMember) {
             return res.status(409).send({ errorMessage: "User is already in this group." });
@@ -131,7 +129,7 @@ router.post("/api/user_groups", isAuthenticated, (req, res) => {
 
         const result = db
             .prepare("INSERT INTO user_groups (user_id, group_id) VALUES (?, ?)")
-            .run(sessionUserId, groupId);
+            .run(sessionUserId, group.id);
 
         res.status(201).send({ data: { id: result.lastInsertRowid } });
 
