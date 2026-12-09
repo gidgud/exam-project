@@ -10,6 +10,7 @@
   import Profile from "./pages/Profile.svelte";
   import Admin from "./pages/Admin.svelte";
   import Groups from "./pages/Groups.svelte";
+  import GroupDetails from "./pages/GroupDetails.svelte";
 
   onMount(async () => {
     const response = await fetch("/api/auth/me");
@@ -90,6 +91,17 @@
       <Login />
     {/if}
   </Route>
+
+  <Route path="/groups/:groupId" let:params>
+    {#if !$authChecked}
+      <p>Loading</p>
+    {:else if $user}
+      <GroupDetails groupId={params.groupId} />
+    {:else}
+      <Login />
+    {/if}
+  </Route>
+  
 
   <Route path="/admin">
     {#if !$authChecked}
