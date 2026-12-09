@@ -74,6 +74,8 @@ export default function gameSockets(io) {
       const word = words[Math.floor(Math.random() * words.length)];
       game.drawerId = drawerId;
       game.word = word;
+      game.endsAt = Date.now() + ROUND_MS;
+      io.to(room).emit("timer-started", { msLeft: ROUND_MS });
       io.to(drawerId).emit("your-turn", word);
       io.to(room)
         .except(drawerId)
@@ -114,7 +116,9 @@ export default function gameSockets(io) {
         game.guessed.add(user.id);
         const points = Math.max(100 - (game.guessed.size - 1) * 20, 20);
         const drawer = game.players.get(game.drawerId);
-        addPoints(game.scores, drawer.id, drawer.username, 25);
+        if (drawer) {
+          addPoints(game.scores, drawer.id, drawer.username, 25);
+        }
         addPoints(game.scores, user.id, user.username, points);
         io.to(room).emit("scores-updated", [...game.scores.values()]);
         io.to(room).emit("correct-guess", { username: user.username });
