@@ -34,17 +34,6 @@
     }
   }
 
-  async function deleteUser() {
-    const result = await fetchDelete("/api/users");
-
-    if (result.errorMessage) {
-      toast.error(result.errorMessage);
-    } else {
-      user.set(null);
-      toast.success("User Deleted!");
-      navigate("/");
-    }
-  }
 </script>
 
 <h1>Draw and Guess</h1>
@@ -56,7 +45,6 @@
     {#if $user}
       <span>Welcome {$user.username} </span>
       <button onclick={logout}>Logout</button>
-      <button onclick={deleteUser}>Delete User</button>
       <Link to="/profile">Profile</Link>
       <Link to="/groups">Groups</Link>
 
@@ -111,6 +99,16 @@
       <Login />
     {/if}
   </Route>
+
+  <Route path="/profile/:userId" let:params>
+  {#if !$authChecked}
+    <p>Loading</p>
+  {:else if $user}
+    <Profile userId={params.userId} />
+  {:else}
+    <Login />
+  {/if}
+</Route>
 
   <Route path="/admin">
     {#if !$authChecked}

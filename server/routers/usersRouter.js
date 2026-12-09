@@ -4,19 +4,23 @@ import db from "../database/connection.js";
 
 const router = Router();
 
-router.get("/api/profile", isAuthenticated, (req, res) => {
+router.get("/api/profile/:userId", isAuthenticated, (req, res) => {
+
+const userId = Number(req.params.userId);
+
   try {
     const user = db
       .prepare(
-        "SELECT username, email, role, created_at FROM users WHERE id = ?",
+        "SELECT id, username, email, role, created_at FROM users WHERE id = ?",
       )
-      .get(req.session.user.id);
+      .get(userId);
     res.send({ data: user });
   } catch (error) {
     console.error(error);
     return res.status(500).send({ errorMessage: "Something went wrong" });
   }
 });
+
 
 router.get("/api/users", isAuthenticated, isAdmin, (req, res) => {
   try {
