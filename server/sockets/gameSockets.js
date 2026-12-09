@@ -7,15 +7,23 @@ const ROUND_MS = 60 * 1000;
 function startRound(io, room) {
   const game = rooms.get(room);
   if (!game) return;
+  if (!game.turnOrder) return;
   if (game.timer) return;
+  let drawerId = null;
+  while (!drawerId && game.turnIndex < game.turnOrder.length) {
+    const candidate = game.turnOrder[game.turnIndex];
+    game.turnIndex++;
+    if (game.players.has(candidate)) {
+      drawerId = candidate;
+    }
+  }
+  if (!drawerId) return;
   game.lines = [];
   game.guessed = new Set();
   game.timer = setTimeout(() => {
     endRound(io, room);
   }, ROUND_MS);
 
-  const socketIds = [...game.players.keys()];
-  const drawerId = socketIds[Math.floor(Math.random() * socketIds.length)];
   const word = words[Math.floor(Math.random() * words.length)];
   game.drawerId = drawerId;
   game.word = word;
