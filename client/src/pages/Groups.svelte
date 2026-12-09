@@ -2,8 +2,7 @@
 
 import { onMount } from "svelte";
 import { toast } from "svelte-sonner";
-import { fetchGet, fetchPost, fetchDelete } from "../util/fetch.js";
-import { user } from "../stores/userStore.js";
+import { fetchGet, fetchPost } from "../util/fetch.js";
 import { navigate } from "svelte-routing";
 
 let groups = $state([]);
@@ -89,7 +88,6 @@ function goToGroup(groupId) {
       <th>Members</th>
       <th>Owner</th>
       <th>Invite Code</th>
-      <th>Created At</th>
       <th></th>
     </tr>
   </thead>
@@ -99,8 +97,7 @@ function goToGroup(groupId) {
         <td>{group.name}</td>
         <td>{group.members}</td>
         <td>{group.owner_username}</td>
-        <td>{group.invite_code}</td>
-        <td>{group.created_at}</td>
+        <td onclick={(e) => e.stopPropagation()} style="cursor: default">{group.invite_code}</td>
         <td>
 </td>
       </tr>
