@@ -50,6 +50,10 @@
     scores = list;
   });
 
+  socket.on("round-ended", (data) => {
+    roundInfo = "The word was: " + data.word;
+  });
+
   function startRound() {
     socket.emit("start-round");
   }

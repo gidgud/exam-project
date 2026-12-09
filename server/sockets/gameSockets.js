@@ -2,6 +2,16 @@ import db from "../database/connection.js";
 import { words } from "../util/words.js";
 
 const rooms = new Map();
+const ROUND_MS = 60 * 1000;
+
+function endRound(io, room) {
+  const game = rooms.get(room);
+  if (!game) return;
+  clearTimeout(game.timer);
+  game.timer = null;
+  io.to(room).emit("round-ended", { word: game.word });
+  game.word = null;
+}
 
 function addPoints(scores, id, username, amount) {
   if (!scores.has(id)) {
@@ -52,8 +62,12 @@ export default function gameSockets(io) {
         return;
       }
       const game = rooms.get(room);
+      if (game.timer) return;
       game.lines = [];
       game.guessed = new Set();
+      game.timer = setTimeout(() => {
+        endRound(io, room);
+      }, ROUND_MS);
 
       const socketIds = [...game.players.keys()];
       const drawerId = socketIds[Math.floor(Math.random() * socketIds.length)];
@@ -104,6 +118,9 @@ export default function gameSockets(io) {
         addPoints(game.scores, user.id, user.username, points);
         io.to(room).emit("scores-updated", [...game.scores.values()]);
         io.to(room).emit("correct-guess", { username: user.username });
+        if (game.guessed.size === game.players.size - 1) {
+          endRound(io, room);
+        }
       } else {
         io.to(room).emit("chat-message", {
           username: user.username,
