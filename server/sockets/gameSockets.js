@@ -46,6 +46,7 @@ export default function gameSockets(io) {
       }
       const game = rooms.get(room);
       game.lines = [];
+      game.guessed = new Set();
 
       const socketIds = [...game.players.keys()];
       const drawerId = socketIds[Math.floor(Math.random() * socketIds.length)];
@@ -81,6 +82,7 @@ export default function gameSockets(io) {
       }
       const game = rooms.get(room);
       if (!game.word) return;
+      if (game.guessed.has(user.id)) return;
       if (socket.id === game.drawerId) return;
       if (typeof guess !== "string" || guess.length > 50) return;
 
@@ -88,6 +90,7 @@ export default function gameSockets(io) {
       if (cleaned === "") return;
 
       if (cleaned.toLowerCase() === game.word.toLowerCase()) {
+        game.guessed.add(user.id);
         io.to(room).emit("correct-guess", { username: user.username });
       } else {
         io.to(room).emit("chat-message", {
