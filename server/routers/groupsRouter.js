@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { isAuthenticated } from "../middleware/authMiddleware.js";
-import crypto from "node:crypto";
 import db from "../database/connection.js";
+import { generateUniqueInviteCode } from "../util/generate-invite-code.js";
 
 const router = Router();
 
@@ -96,23 +96,12 @@ router.get("/api/groups", isAuthenticated, (req, res) => {
 router.post("/api/groups", isAuthenticated, (req, res) => {
   const name = req.body.name;
   const ownerId = Number(req.session.user.id);
+
   let inviteCode;
 
   try {
-    while (!inviteCode) {
-      const uniqueInviteCode = crypto
-        .randomBytes(6)
-        .toString("hex")
-        .toUpperCase();
-
-      const existingCode = db
-        .prepare("SELECT * FROM groups WHERE invite_code = ?")
-        .get(uniqueInviteCode);
-
-      if (!existingCode) {
-        inviteCode = uniqueInviteCode;
-      }
-    }
+    
+    inviteCode = generateUniqueInviteCode();
 
     const createGroup = db.transaction(() => {
       const result = db
@@ -177,6 +166,39 @@ router.post("/api/groups/join", isAuthenticated, (req, res) => {
     res.status(500).send({ errorMessage: "User could not join group." });
   }
 });
+
+router.post("/api/groups/:groupId/generate-new-invite-code", isAuthenticated, (req, res) => {
+
+  const groupId = Number(req.params.groupId);
+  const ownerId = Number(req.session.user.id);
+  let inviteCode;
+
+  try {
+
+    inviteCode = generateUniqueInviteCode();
+
+    const group = db
+      .prepare("SELECT owner_id FROM groups WHERE id = ?")
+      .get(groupId);
+
+    if (!group) {
+      return res.status(404).send({ errorMessage: "Group not found." });
+    }
+
+    if (group.owner_id !== ownerId) {
+      return res
+        .status(403)
+        .send({ errorMessage: "Not authorized to generate a new invite code." });
+    }
+
+    db.prepare("UPDATE groups SET invite_code = ?  WHERE id = ?").run(inviteCode, groupId);
+
+    res.status(200).send({ data: inviteCode });
+  } catch {
+    res.status(500).send({ errorMessage: "Could not generate a new invite code." });
+  }
+
+})
 
 router.delete("/api/groups/:groupId", isAuthenticated, (req, res) => {
   const groupId = Number(req.params.groupId);

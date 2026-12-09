@@ -30,31 +30,22 @@
       navigate("/");
     }
   }
-
 </script>
 
 {#if userInformation}
-
   {#if userInformation.id === $user.id}
-
     <h1>My profile</h1>
     <span>Email: {userInformation.email}</span>
-
   {:else}
-
     <h1>{userInformation.username}</h1>
+  {/if}
 
-   {/if}  
- 
-    <span>Level: {calculateLevel(userInformation.xp)}</span>
-    <span>Created: {userInformation.created_at}</span>
+  <span>Level: {calculateLevel(userInformation.xp)}</span>
+  <span>Created: {userInformation.created_at}</span>
 
   {#if userInformation.id === $user.id}
-
     <button onclick={deleteUser}>Delete User</button>
-
-  {/if}  
-
-  {:else}  
+  {/if}
+{:else}
   <p>Loading...</p>
 {/if}

@@ -1,29 +1,28 @@
 <script>
+  import { onMount } from "svelte";
+  import { toast } from "svelte-sonner";
+  import { fetchGet, fetchPost } from "../util/fetch.js";
+  import { navigate } from "svelte-routing";
 
-import { onMount } from "svelte";
-import { toast } from "svelte-sonner";
-import { fetchGet, fetchPost } from "../util/fetch.js";
-import { navigate } from "svelte-routing";
+  let groups = $state([]);
 
-let groups = $state([]);
-
-async function loadGroups() {
+  async function loadGroups() {
     const result = await fetchGet("/api/groups");
     if (result.errorMessage) {
       toast.error(result.errorMessage);
     } else {
       groups = result.data;
     }
-}
+  }
 
-onMount(loadGroups);
+  onMount(loadGroups);
 
-let name = $state("");
+  let name = $state("");
 
-async function createGroup(event) {
+  async function createGroup(event) {
     event.preventDefault();
     const result = await fetchPost("/api/groups", {
-      name
+      name,
     });
     if (result.errorMessage) {
       toast.error(result.errorMessage);
@@ -35,26 +34,22 @@ async function createGroup(event) {
 
   let inviteCode = $state("");
 
-async function joinGroup(event) {
+  async function joinGroup(event) {
     event.preventDefault();
     const result = await fetchPost("/api/groups/join", {
-      inviteCode
+      inviteCode,
     });
     if (result.errorMessage) {
       toast.error(result.errorMessage);
     } else {
       toast.success("Group joined");
       await loadGroups();
-      
     }
-}
+  }
 
-
-
-function goToGroup(groupId) {
-  navigate(`/groups/${groupId}`);
-}
-
+  function goToGroup(groupId) {
+    navigate(`/groups/${groupId}`);
+  }
 </script>
 
 <h1>My Groups</h1>
@@ -67,7 +62,7 @@ function goToGroup(groupId) {
     bind:value={name}
     required
   />
-  <button type="submit">Create group</button>    
+  <button type="submit">Create group</button>
 </form>
 
 <form onsubmit={joinGroup}>
@@ -78,7 +73,7 @@ function goToGroup(groupId) {
     bind:value={inviteCode}
     required
   />
-  <button type="submit">Join group</button>    
+  <button type="submit">Join group</button>
 </form>
 
 <table>
@@ -97,11 +92,11 @@ function goToGroup(groupId) {
         <td>{group.name}</td>
         <td>{group.members}</td>
         <td>{group.owner_username}</td>
-        <td onclick={(e) => e.stopPropagation()} style="cursor: default">{group.invite_code}</td>
-        <td>
-</td>
+        <td onclick={(e) => e.stopPropagation()} style="cursor: default"
+          >{group.invite_code}</td
+        >
+        <td> </td>
       </tr>
     {/each}
   </tbody>
 </table>
-

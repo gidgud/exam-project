@@ -33,7 +33,6 @@
       navigate("/");
     }
   }
-
 </script>
 
 <h1>Draw and Guess</h1>
@@ -101,14 +100,14 @@
   </Route>
 
   <Route path="/profile/:userId" let:params>
-  {#if !$authChecked}
-    <p>Loading</p>
-  {:else if $user}
-    <Profile userId={params.userId} />
-  {:else}
-    <Login />
-  {/if}
-</Route>
+    {#if !$authChecked}
+      <p>Loading</p>
+    {:else if $user}
+      <Profile userId={params.userId} />
+    {:else}
+      <Login />
+    {/if}
+  </Route>
 
   <Route path="/admin">
     {#if !$authChecked}
