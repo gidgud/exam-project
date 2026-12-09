@@ -1,10 +1,10 @@
 <script>
-
   import { onMount } from "svelte";
   import { toast } from "svelte-sonner";
   import { fetchGet, fetchDelete } from "../util/fetch.js";
   import { user } from "../stores/userStore.js";
   import { navigate } from "svelte-routing";
+  import { calculateLevel } from "../util/calculateLevel.js";
 
   const { groupId } = $props();
 
@@ -14,7 +14,7 @@
   async function loadGroupDetails() {
     const [groupResult, usersResult] = await Promise.all([
       fetchGet(`/api/groups/${groupId}`),
-      fetchGet(`/api/groups/${groupId}/users`)
+      fetchGet(`/api/groups/${groupId}/users`),
     ]);
 
     if (groupResult.errorMessage) {
@@ -43,25 +43,26 @@
   }
 
   async function removeFromGroup() {
-    const result = await fetchDelete(`/api/groups/${groupId}/users/${$user.id}`);
+    const result = await fetchDelete(
+      `/api/groups/${groupId}/users/${$user.id}`,
+    );
     if (result.errorMessage) {
       toast.error(result.errorMessage);
     } else {
       toast.success("Left group");
       navigate("/groups");
-    };
-  };
+    }
+  }
 
   function goToGame(groupId) {
-  navigate(`/game/${groupId}`);
-};
+    navigate(`/game/${groupId}`);
+  }
 
-function goToProfile(userId) {
-  navigate(`/profile/${userId}`);
-};
-
+  function goToProfile(userId) {
+    navigate(`/profile/${userId}`);
+  }
 </script>
- 
+
 <button onclick={deleteGroup}>Delete Group</button>
 <button onclick={() => goToGame(group.id)}>Start game</button>
 
@@ -78,21 +79,18 @@ function goToProfile(userId) {
       </tr>
     </thead>
     <tbody>
-  {#each members as member (member.id)}
-  <tr onclick={() => goToProfile(member.id)}>
-    <td>{member.username}</td>
-    <td>{member.group_wins}</td>
-    <td>{member.group_games}</td>
-    <td>
-      {#if member.id !== group.owner_id && $user?.id === group.owner_id}
-        <button onclick={() => removeFromGroup(member.id)}>Remove</button>
-      {/if}
-    </td>
-  </tr>
-{/each}
-  
+      {#each members as member (member.id)}
+        <tr onclick={() => goToProfile(member.id)}>
+          <td>{member.username} ({calculateLevel(member.xp)})</td>
+          <td>{member.group_wins}</td>
+          <td>{member.group_games}</td>
+          <td>
+            {#if member.id !== group.owner_id && $user?.id === group.owner_id}
+              <button onclick={() => removeFromGroup(member.id)}>Remove</button>
+            {/if}
+          </td>
+        </tr>
+      {/each}
     </tbody>
   </table>
-
- 
 {/if}

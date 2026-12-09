@@ -4,6 +4,7 @@
   import { toast } from "svelte-sonner";
   import { user } from "../stores/userStore.js";
   import { navigate } from "svelte-routing";
+  import { calculateLevel } from "../util/calculateLevel.js";
 
   const { userId } = $props();
   let userInformation = $state(null);
@@ -29,31 +30,22 @@
       navigate("/");
     }
   }
-
 </script>
 
 {#if userInformation}
-
   {#if userInformation.id === $user.id}
-
     <h1>My profile</h1>
     <span>Email: {userInformation.email}</span>
-
   {:else}
-
     <h1>{userInformation.username}</h1>
+  {/if}
 
-   {/if}  
- 
-    <span>Total Experience: {userInformation.xp}</span>
-    <span>Created: {userInformation.created_at}</span>
+  <span>Level: {calculateLevel(userInformation.xp)}</span>
+  <span>Created: {userInformation.created_at}</span>
 
   {#if userInformation.id === $user.id}
-
     <button onclick={deleteUser}>Delete User</button>
-
-  {/if}  
-
-  {:else}  
+  {/if}
+{:else}
   <p>Loading...</p>
 {/if}

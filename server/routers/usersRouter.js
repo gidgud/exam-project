@@ -5,8 +5,7 @@ import db from "../database/connection.js";
 const router = Router();
 
 router.get("/api/profile/:userId", isAuthenticated, (req, res) => {
-
-const userId = Number(req.params.userId);
+  const userId = Number(req.params.userId);
 
   try {
     const user = db
@@ -21,7 +20,6 @@ const userId = Number(req.params.userId);
   }
 });
 
-
 router.get("/api/users", isAuthenticated, isAdmin, (req, res) => {
   try {
     const users = db
@@ -35,31 +33,23 @@ router.get("/api/users", isAuthenticated, isAdmin, (req, res) => {
 });
 
 router.delete("/api/users", isAuthenticated, (req, res) => {
+  const sessionUserId = req.session.user.id;
 
-const sessionUserId = req.session.user.id;
+  let result;
 
-let result;
-
-try {
-
-  result = db.prepare("DELETE FROM users WHERE id = ?").run(sessionUserId);
-
+  try {
+    result = db.prepare("DELETE FROM users WHERE id = ?").run(sessionUserId);
   } catch {
-
-    return res.status(500).send({ errorMessage: "User was not deleted."});
-
-  };
+    return res.status(500).send({ errorMessage: "User was not deleted." });
+  }
 
   req.session.destroy((error) => {
     if (error) {
       return res.status(500).send({ errorMessage: "Something went wrong" });
     }
     res.clearCookie("connect.sid");
-    res.status(200).send({data: result});
+    res.status(200).send({ data: result });
   });
-
 });
-
-
 
 export default router;
