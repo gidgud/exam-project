@@ -4,6 +4,32 @@ import { words } from "../util/words.js";
 const rooms = new Map();
 const ROUND_MS = 60 * 1000;
 
+function startRound(io, room) {
+  const game = rooms.get(room);
+  if (!game) return;
+  if (game.timer) return;
+  game.lines = [];
+  game.guessed = new Set();
+  game.timer = setTimeout(() => {
+    endRound(io, room);
+  }, ROUND_MS);
+
+  const socketIds = [...game.players.keys()];
+  const drawerId = socketIds[Math.floor(Math.random() * socketIds.length)];
+  const word = words[Math.floor(Math.random() * words.length)];
+  game.drawerId = drawerId;
+  game.word = word;
+  game.endsAt = Date.now() + ROUND_MS;
+  io.to(room).emit("timer-started", { msLeft: ROUND_MS });
+  io.to(drawerId).emit("your-turn", word);
+  io.to(room)
+    .except(drawerId)
+    .emit("round-started", {
+      drawer: game.players.get(drawerId).username,
+      wordLength: word.length,
+    });
+}
+
 function endRound(io, room) {
   const game = rooms.get(room);
   if (!game) return;
@@ -71,31 +97,8 @@ export default function gameSockets(io) {
 
     socket.on("start-round", () => {
       const room = socket.data.room;
-      if (!room) {
-        return;
-      }
-      const game = rooms.get(room);
-      if (game.timer) return;
-      game.lines = [];
-      game.guessed = new Set();
-      game.timer = setTimeout(() => {
-        endRound(io, room);
-      }, ROUND_MS);
-
-      const socketIds = [...game.players.keys()];
-      const drawerId = socketIds[Math.floor(Math.random() * socketIds.length)];
-      const word = words[Math.floor(Math.random() * words.length)];
-      game.drawerId = drawerId;
-      game.word = word;
-      game.endsAt = Date.now() + ROUND_MS;
-      io.to(room).emit("timer-started", { msLeft: ROUND_MS });
-      io.to(drawerId).emit("your-turn", word);
-      io.to(room)
-        .except(drawerId)
-        .emit("round-started", {
-          drawer: game.players.get(drawerId).username,
-          wordLength: word.length,
-        });
+      if (!room) return;
+      startRound(io, room);
     });
 
     socket.on("draw-line", (line) => {
