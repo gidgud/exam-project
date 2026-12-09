@@ -3,6 +3,14 @@ import { words } from "../util/words.js";
 
 const rooms = new Map();
 const ROUND_MS = 60 * 1000;
+const PAUSE_MS = 5 * 1000;
+
+function endGame(io, room) {
+  const game = rooms.get(room);
+  if (!game) return;
+  game.turnOrder = null;
+  io.to(room).emit("game-ended", { scores: [...game.scores.values()] });
+}
 
 function startRound(io, room) {
   const game = rooms.get(room);
@@ -17,7 +25,10 @@ function startRound(io, room) {
       drawerId = candidate;
     }
   }
-  if (!drawerId) return;
+  if (!drawerId) {
+    endGame(io, room);
+    return;
+  }
   game.lines = [];
   game.guessed = new Set();
   game.timer = setTimeout(() => {
@@ -45,6 +56,9 @@ function endRound(io, room) {
   game.timer = null;
   io.to(room).emit("round-ended", { word: game.word });
   game.word = null;
+  setTimeout(() => {
+    startRound(io, room);
+  }, PAUSE_MS);
 }
 
 function addPoints(scores, id, username, amount) {
@@ -118,12 +132,6 @@ export default function gameSockets(io) {
       }
 
       socket.emit("draw-history", rooms.get(room).lines);
-    });
-
-    socket.on("start-round", () => {
-      const room = socket.data.room;
-      if (!room) return;
-      startRound(io, room);
     });
 
     socket.on("draw-line", (line) => {
