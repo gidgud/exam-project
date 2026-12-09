@@ -11,6 +11,7 @@
   import Admin from "./pages/Admin.svelte";
   import Groups from "./pages/Groups.svelte";
   import GroupDetails from "./pages/GroupDetails.svelte";
+  import Game from "./pages/Game.svelte";
 
   onMount(async () => {
     const response = await fetch("/api/auth/me");
@@ -44,7 +45,6 @@
       navigate("/");
     }
   }
-
 </script>
 
 <h1>Draw and Guess</h1>
@@ -58,7 +58,7 @@
       <button onclick={logout}>Logout</button>
       <button onclick={deleteUser}>Delete User</button>
       <Link to="/profile">Profile</Link>
-      <Link to="/groups">Groups</Link> 
+      <Link to="/groups">Groups</Link>
 
       {#if $user.role === "admin"}
         <Link to="/admin">Admin</Link>
@@ -101,7 +101,16 @@
       <Login />
     {/if}
   </Route>
-  
+
+  <Route path="/game/:groupId" let:params>
+    {#if !$authChecked}
+      <p>Loading</p>
+    {:else if $user}
+      <Game groupId={params.groupId} />
+    {:else}
+      <Login />
+    {/if}
+  </Route>
 
   <Route path="/admin">
     {#if !$authChecked}

@@ -1,0 +1,81 @@
+<script>
+  import io from "socket.io-client";
+  import DrawingCanvas from "../components/DrawingCanvas.svelte";
+  import { onDestroy } from "svelte";
+
+  const socket = io();
+  let players = $state([]);
+  let warning = $state("");
+  let roundInfo = $state("");
+  const messages = $state([]);
+  let guessText = $state("");
+  const { groupId } = $props();
+
+  onDestroy(() => {
+    socket.disconnect();
+  });
+
+  socket.emit("join-game", groupId);
+
+  socket.on("player-updated", (list) => {
+    players = list;
+  });
+
+  socket.on("join-game-error", (data) => {
+    warning = data.errorMessage;
+  });
+
+  socket.on("your-turn", (word) => {
+    roundInfo = "Draw: " + word;
+  });
+
+  socket.on("round-started", (message) => {
+    roundInfo =
+      message.drawer +
+      " is drawing " +
+      " hint " +
+      "_".repeat(message.wordLength);
+  });
+
+  socket.on("chat-message", (message) => {
+    messages.push(message.username + " guessed: " + message.text);
+  });
+
+  socket.on("correct-guess", (message) => {
+    messages.push(message.username + " guessed the word!");
+  });
+
+  function startRound() {
+    socket.emit("start-round");
+  }
+
+  function guess(event) {
+    event.preventDefault();
+    socket.emit("guess", guessText);
+    guessText = "";
+  }
+</script>
+
+<button onclick={startRound}>Start round</button>
+<p>{roundInfo}</p>
+
+{#if !warning}
+  <ul>
+    {#each players as player (player.id)}
+      <li>{player.username}</li>
+    {/each}
+  </ul>
+{:else}
+  <p>{warning}</p>
+{/if}
+
+{#each messages as message, index (index)}
+  <p>{message}</p>
+{/each}
+
+<DrawingCanvas {socket} />
+
+<form onsubmit={guess}>
+  <input bind:value={guessText} />
+  <button type="submit">Guess</button>
+</form>
