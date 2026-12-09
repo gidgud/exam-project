@@ -76,8 +76,12 @@
   <button type="submit">Join group</button>
 </form>
 
-<table>
+<div class="table-container">
+<table class="groups-table">
   <thead>
+    <tr>
+      <th class="table-name" colspan="3">My Groups</th>
+    </tr>
     <tr>
       <th>Group name</th>
       <th>Members</th>
@@ -100,3 +104,10 @@
     {/each}
   </tbody>
 </table>
+</div>
+
+<style>
+
+
+  
+</style>

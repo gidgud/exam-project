@@ -35,7 +35,7 @@
   }
 </script>
 
-<h1>Draw and Guess</h1>
+<h1 class="">Draw and Guess</h1>
 
 <Router>
   <nav>
