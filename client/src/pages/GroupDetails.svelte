@@ -1,4 +1,5 @@
 <script>
+
   import { onMount } from "svelte";
   import { toast } from "svelte-sonner";
   import { fetchGet, fetchDelete } from "../util/fetch.js";
@@ -41,16 +42,28 @@
     }
   }
 
-  async function leaveGroup() {
+  async function removeFromGroup() {
     const result = await fetchDelete(`/api/groups/${groupId}/users/${$user.id}`);
     if (result.errorMessage) {
       toast.error(result.errorMessage);
     } else {
       toast.success("Left group");
       navigate("/groups");
-    }
-  }
+    };
+  };
+
+  function goToGame(groupId) {
+  navigate(`/game/${groupId}`);
+};
+
+function goToProfile(userId) {
+  navigate(`/profile/${userId}`);
+};
+
 </script>
+ 
+<button onclick={deleteGroup}>Delete Group</button>
+<button onclick={() => goToGame(group.id)}>Start game</button>
 
 {#if group}
   <h1>{group.name}</h1>
@@ -61,27 +74,23 @@
         <th>Username</th>
         <th>Group Wins</th>
         <th>Group Games</th>
-        <th>Joined</th>
         <th></th>
       </tr>
     </thead>
     <tbody>
-      {#each members as member (member.id)}
-        <tr>
-          <td>{member.username}</td>
-
-          <td>{member.group_wins}</td>
-          <td>{member.group_games}</td>
-          <td>{member.joined_at}</td>
-          <td> 
-            {#if $user?.id === group.owner_id}
-              <button onclick={deleteGroup}>Delete</button>
-            {:else}
-              <button onclick={leaveGroup}>Leave</button>
-            {/if}
-          </td>
-        </tr>
-      {/each}
+  {#each members as member (member.id)}
+  <tr onclick={() => goToProfile(member.id)}>
+    <td>{member.username}</td>
+    <td>{member.group_wins}</td>
+    <td>{member.group_games}</td>
+    <td>
+      {#if member.id !== group.owner_id && $user?.id === group.owner_id}
+        <button onclick={() => removeFromGroup(member.id)}>Remove</button>
+      {/if}
+    </td>
+  </tr>
+{/each}
+  
     </tbody>
   </table>
 
