@@ -201,6 +201,7 @@ router.post("/api/groups/:groupId/generate-new-invite-code", isAuthenticated, (r
 })
 
 router.delete("/api/groups/:groupId", isAuthenticated, (req, res) => {
+
   const groupId = Number(req.params.groupId);
   const ownerId = Number(req.session.user.id);
 
@@ -228,9 +229,7 @@ router.delete("/api/groups/:groupId", isAuthenticated, (req, res) => {
 });
 
 router.delete(
-  "/api/groups/:groupId/users/:userId",
-  isAuthenticated,
-  (req, res) => {
+  "/api/groups/:groupId/users/:userId", isAuthenticated, (req, res) => {
     const groupId = Number(req.params.groupId);
     const userId = Number(req.params.userId);
     const sessionUserId = Number(req.session.user.id);

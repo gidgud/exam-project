@@ -1,7 +1,7 @@
 <script>
   import { onMount } from "svelte";
   import { toast } from "svelte-sonner";
-  import { fetchGet, fetchDelete } from "../util/fetch.js";
+  import { fetchGet, fetchPost, fetchDelete } from "../util/fetch.js";
   import { user } from "../stores/userStore.js";
   import { navigate } from "svelte-routing";
   import { calculateLevel } from "../util/calculateLevel.js";
@@ -42,19 +42,32 @@
     }
   }
 
-  async function removeFromGroup() {
-    const result = await fetchDelete(
-      `/api/groups/${groupId}/users/${$user.id}`,
-    );
+  async function generateNewInviteCode() {
+    const result = await fetchPost(`/api/groups/${groupId}/generate-new-invite-code`);
     if (result.errorMessage) {
       toast.error(result.errorMessage);
     } else {
-      toast.success("Left group");
-      navigate("/groups");
+      toast.success("New invite code generated.");
+      group.invite_code = result.data;
     }
   }
 
-  function goToGame(groupId) {
+  async function removeFromGroup(memberId) {
+  const result = await fetchDelete(
+    `/api/groups/${groupId}/users/${memberId}`,
+  );
+  if (result.errorMessage) {
+    toast.error(result.errorMessage);
+  } else if (memberId === $user.id) {
+    toast.success("Left group");
+    navigate("/groups"); 
+  } else {
+    toast.success("User removed from group");
+    loadGroupDetails();
+    }
+  }
+
+  function goToGame() {
     navigate(`/game/${groupId}`);
   }
 
@@ -63,11 +76,18 @@
   }
 </script>
 
-<button onclick={deleteGroup}>Delete Group</button>
-<button onclick={() => goToGame(group.id)}>Start game</button>
-
 {#if group}
   <h1>{group.name}</h1>
+
+<button onclick={() => goToGame(group.id)}>Start game</button>
+
+{#if $user?.id === group.owner_id}
+  <button onclick={deleteGroup}>Delete Group</button>
+  <button onclick={generateNewInviteCode}>Generate new invite code</button>
+{:else}
+   <button onclick={() => removeFromGroup($user.id)}>Leave group</button>
+
+{/if}  
 
   <table>
     <thead>
@@ -86,7 +106,10 @@
           <td>{member.group_games}</td>
           <td>
             {#if member.id !== group.owner_id && $user?.id === group.owner_id}
-              <button onclick={() => removeFromGroup(member.id)}>Remove</button>
+              <button onclick={(e) => {
+              e.stopPropagation();
+              removeFromGroup(member.id);
+            }}>Remove</button>
             {/if}
           </td>
         </tr>
