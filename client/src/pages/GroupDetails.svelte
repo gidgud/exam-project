@@ -76,37 +76,66 @@
   }
 </script>
 
+<div class="page">
+
 {#if group}
-  <h1>{group.name}</h1>
+<h1 class="group-name">{group.name}</h1>
+
+<div class="columns">
+
+<div class="left-column">
+
+<div class="buttons">
 
 <button onclick={() => goToGame(group.id)}>Start game</button>
 
-{#if $user?.id === group.owner_id}
-  <button onclick={deleteGroup}>Delete Group</button>
-  <button onclick={generateNewInviteCode}>Generate new invite code</button>
-{:else}
-  <button onclick={() => removeFromGroup($user.id)}>Leave group</button>
-
-{/if}
+<div class="invite-code">
 
 <p>Invite Code: {group.invite_code}</p>
 
-  <table>
+{#if $user?.id === group.owner_id}
+  
+  <button onclick={generateNewInviteCode}>Generate new invite code</button>
+
+{/if}
+
+
+</div>
+  
+{#if $user?.id === group.owner_id}
+  <button class="red-button" onclick={deleteGroup}>Delete Group</button>
+{:else}  
+  <button class="red-button" onclick={() => removeFromGroup($user.id)}>Leave group</button>
+{/if}
+
+</div>
+
+</div>
+
+
+<div class="right-column">
+
+<div class="table-container">
+
+  <table class="members-table">
     <thead>
+    <tr>
+      <th class="table-name" colspan="3">Members</th>
+    </tr>
       <tr>
         <th>Username</th>
-        <th>Group Wins</th>
-        <th>Group Games</th>
-        <th></th>
+        <th class="number-value">Group Wins</th>
+        <th class="number-value">Group Games</th>
+        <th class="remove-button"></th>
       </tr>
     </thead>
     <tbody>
       {#each members as member (member.id)}
         <tr onclick={() => goToProfile(member.id)}>
           <td>{member.username} ({calculateLevel(member.xp)})</td>
-          <td>{member.group_wins}</td>
-          <td>{member.group_games}</td>
-          <td>
+          <td class="number-value">{member.group_wins}</td>
+          <td class="number-value">{member.group_games}</td>
+          <td class="remove-button">
             {#if member.id !== group.owner_id && $user?.id === group.owner_id}
               <button onclick={(e) => {
               e.stopPropagation();
@@ -118,4 +147,11 @@
       {/each}
     </tbody>
   </table>
+</div>  
+
+</div>
+
+</div>
 {/if}
+
+</div>
