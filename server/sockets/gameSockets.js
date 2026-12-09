@@ -2,6 +2,23 @@ import db from "../database/connection.js";
 import { words } from "../util/words.js";
 
 const rooms = new Map();
+const ROUND_MS = 60 * 1000;
+
+function endRound(io, room) {
+  const game = rooms.get(room);
+  if (!game) return;
+  clearTimeout(game.timer);
+  game.timer = null;
+  io.to(room).emit("round-ended", { word: game.word });
+  game.word = null;
+}
+
+function addPoints(scores, id, username, amount) {
+  if (!scores.has(id)) {
+    scores.set(id, { username, points: 0 });
+  }
+  scores.get(id).points += amount;
+}
 
 export default function gameSockets(io) {
   io.on("connection", (socket) => {
@@ -28,7 +45,7 @@ export default function gameSockets(io) {
       socket.data.room = room;
 
       if (!rooms.has(room)) {
-        rooms.set(room, { players: new Map(), lines: [] });
+        rooms.set(room, { players: new Map(), lines: [], scores: new Map() });
       }
 
       rooms
@@ -36,6 +53,19 @@ export default function gameSockets(io) {
         .players.set(socket.id, { id: user.id, username: user.username });
 
       io.to(room).emit("player-updated", [...rooms.get(room).players.values()]);
+
+      const game = rooms.get(room);
+      socket.emit("scores-updated", [...game.scores.values()]);
+
+      const drawer = game.players.get(game.drawerId);
+      if (game.word && drawer) {
+        socket.emit("round-started", {
+          drawer: drawer.username,
+          wordLength: game.word.length,
+        });
+        socket.emit("timer-started", { msLeft: game.endsAt - Date.now() });
+      }
+
       socket.emit("draw-history", rooms.get(room).lines);
     });
 
@@ -45,13 +75,20 @@ export default function gameSockets(io) {
         return;
       }
       const game = rooms.get(room);
+      if (game.timer) return;
       game.lines = [];
+      game.guessed = new Set();
+      game.timer = setTimeout(() => {
+        endRound(io, room);
+      }, ROUND_MS);
 
       const socketIds = [...game.players.keys()];
       const drawerId = socketIds[Math.floor(Math.random() * socketIds.length)];
       const word = words[Math.floor(Math.random() * words.length)];
       game.drawerId = drawerId;
       game.word = word;
+      game.endsAt = Date.now() + ROUND_MS;
+      io.to(room).emit("timer-started", { msLeft: ROUND_MS });
       io.to(drawerId).emit("your-turn", word);
       io.to(room)
         .except(drawerId)
@@ -81,6 +118,7 @@ export default function gameSockets(io) {
       }
       const game = rooms.get(room);
       if (!game.word) return;
+      if (game.guessed.has(user.id)) return;
       if (socket.id === game.drawerId) return;
       if (typeof guess !== "string" || guess.length > 50) return;
 
@@ -88,7 +126,18 @@ export default function gameSockets(io) {
       if (cleaned === "") return;
 
       if (cleaned.toLowerCase() === game.word.toLowerCase()) {
+        game.guessed.add(user.id);
+        const points = Math.max(100 - (game.guessed.size - 1) * 20, 20);
+        const drawer = game.players.get(game.drawerId);
+        if (drawer) {
+          addPoints(game.scores, drawer.id, drawer.username, 25);
+        }
+        addPoints(game.scores, user.id, user.username, points);
+        io.to(room).emit("scores-updated", [...game.scores.values()]);
         io.to(room).emit("correct-guess", { username: user.username });
+        if (game.guessed.size === game.players.size - 1) {
+          endRound(io, room);
+        }
       } else {
         io.to(room).emit("chat-message", {
           username: user.username,

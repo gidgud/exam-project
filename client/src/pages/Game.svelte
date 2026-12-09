@@ -10,9 +10,13 @@
   const messages = $state([]);
   let guessText = $state("");
   const { groupId } = $props();
+  let scores = $state([]);
+  let secondsLeft = $state(0);
+  let interval = null;
 
   onDestroy(() => {
     socket.disconnect();
+    clearInterval(interval);
   });
 
   socket.emit("join-game", groupId);
@@ -37,12 +41,30 @@
       "_".repeat(message.wordLength);
   });
 
+  socket.on("timer-started", (data) => {
+    const endsAt = Date.now() + data.msLeft;
+    clearInterval(interval);
+    interval = setInterval(() => {
+      secondsLeft = Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
+    }, 250);
+  });
+
   socket.on("chat-message", (message) => {
     messages.push(message.username + " guessed: " + message.text);
   });
 
   socket.on("correct-guess", (message) => {
     messages.push(message.username + " guessed the word!");
+  });
+
+  socket.on("scores-updated", (list) => {
+    scores = list;
+  });
+
+  socket.on("round-ended", (data) => {
+    roundInfo = "The word was: " + data.word;
+    clearInterval(interval);
+    secondsLeft = 0;
   });
 
   function startRound() {
@@ -58,6 +80,9 @@
 
 <button onclick={startRound}>Start round</button>
 <p>{roundInfo}</p>
+{#if secondsLeft > 0}
+  <p>{secondsLeft}s left</p>
+{/if}
 
 {#if !warning}
   <ul>
@@ -68,6 +93,12 @@
 {:else}
   <p>{warning}</p>
 {/if}
+
+<ul>
+  {#each scores as score (score.username)}
+    <li>{score.username}: {score.points}</li>
+  {/each}
+</ul>
 
 {#each messages as message, index (index)}
   <p>{message}</p>
