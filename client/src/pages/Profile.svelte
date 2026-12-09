@@ -6,7 +6,7 @@
   import { navigate } from "svelte-routing";
 
   const { userId } = $props();
-  let profile = $state(null);
+  let userInformation = $state(null);
 
   onMount(async () => {
     const result = await fetchGet(`/api/profile/${userId || $user.id}`);
@@ -14,7 +14,7 @@
     if (result.errorMessage) {
       toast.error(result.errorMessage);
     } else {
-      profile = result.data;
+      userInformation = result.data;
     }
   });
 
@@ -32,20 +32,28 @@
 
 </script>
 
-{#if profile}
-  {#if profile.id === $user.id}
-    <h1>Ur profile</h1>
-    <button onclick={deleteUser}>Delete User</button>
+{#if userInformation}
+
+  {#if userInformation.id === $user.id}
+
+    <h1>My profile</h1>
+    <span>Email: {userInformation.email}</span>
+
   {:else}
-    <h1>{profile.username}</h1>
-  {/if}
 
-  <span>{profile.username}</span>
-  <span>{profile.email}</span>
-  <span>{profile.role}</span>
-  <span>{profile.created_at}</span>
+    <h1>{userInformation.username}</h1>
 
-  
-{:else}
+   {/if}  
+ 
+    <span>Total Experience: {userInformation.xp}</span>
+    <span>Created: {userInformation.created_at}</span>
+
+  {#if userInformation.id === $user.id}
+
+    <button onclick={deleteUser}>Delete User</button>
+
+  {/if}  
+
+  {:else}  
   <p>Loading...</p>
 {/if}
