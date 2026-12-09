@@ -1,4 +1,5 @@
 <script>
+
   import { onMount } from "svelte";
   import { toast } from "svelte-sonner";
   import { fetchGet, fetchDelete } from "../util/fetch.js";
@@ -48,12 +49,16 @@
     } else {
       toast.success("Left group");
       navigate("/groups");
-    }
-  }
+    };
+  };
 
   function goToGame(groupId) {
   navigate(`/game/${groupId}`);
-}
+};
+
+function goToProfile(userId) {
+  navigate(`/profile/${userId}`);
+};
 
 </script>
  
@@ -74,7 +79,7 @@
     </thead>
     <tbody>
   {#each members as member (member.id)}
-  <tr>
+  <tr onclick={() => goToProfile(member.id)}>
     <td>{member.username}</td>
     <td>{member.group_wins}</td>
     <td>{member.group_games}</td>
