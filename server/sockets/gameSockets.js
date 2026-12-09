@@ -53,6 +53,19 @@ export default function gameSockets(io) {
         .players.set(socket.id, { id: user.id, username: user.username });
 
       io.to(room).emit("player-updated", [...rooms.get(room).players.values()]);
+
+      const game = rooms.get(room);
+      socket.emit("scores-updated", [...game.scores.values()]);
+
+      const drawer = game.players.get(game.drawerId);
+      if (game.word && drawer) {
+        socket.emit("round-started", {
+          drawer: drawer.username,
+          wordLength: game.word.length,
+        });
+        socket.emit("timer-started", { msLeft: game.endsAt - Date.now() });
+      }
+
       socket.emit("draw-history", rooms.get(room).lines);
     });
 
