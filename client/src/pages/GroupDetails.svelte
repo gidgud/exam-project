@@ -5,6 +5,7 @@
   import { fetchGet, fetchDelete } from "../util/fetch.js";
   import { user } from "../stores/userStore.js";
   import { navigate } from "svelte-routing";
+  import { calculateLevel } from "../util/calculateLevel.js";
 
   const { groupId } = $props();
 
@@ -80,7 +81,7 @@ function goToProfile(userId) {
     <tbody>
   {#each members as member (member.id)}
   <tr onclick={() => goToProfile(member.id)}>
-    <td>{member.username}</td>
+    <td>{member.username} ({calculateLevel(member.xp)})</td>
     <td>{member.group_wins}</td>
     <td>{member.group_games}</td>
     <td>
