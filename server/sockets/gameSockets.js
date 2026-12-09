@@ -3,6 +3,13 @@ import { words } from "../util/words.js";
 
 const rooms = new Map();
 
+function addPoints(scores, id, username, amount) {
+  if (!scores.has(id)) {
+    scores.set(id, { username, points: 0 });
+  }
+  scores.get(id).points += amount;
+}
+
 export default function gameSockets(io) {
   io.on("connection", (socket) => {
     const user = socket.request.session.user;
@@ -28,7 +35,7 @@ export default function gameSockets(io) {
       socket.data.room = room;
 
       if (!rooms.has(room)) {
-        rooms.set(room, { players: new Map(), lines: [] });
+        rooms.set(room, { players: new Map(), lines: [], scores: new Map() });
       }
 
       rooms
@@ -91,6 +98,11 @@ export default function gameSockets(io) {
 
       if (cleaned.toLowerCase() === game.word.toLowerCase()) {
         game.guessed.add(user.id);
+        const points = Math.max(100 - (game.guessed.size - 1) * 20, 20);
+        const drawer = game.players.get(game.drawerId);
+        addPoints(game.scores, drawer.id, drawer.username, 25);
+        addPoints(game.scores, user.id, user.username, points);
+        io.to(room).emit("scores-updated", [...game.scores.values()]);
         io.to(room).emit("correct-guess", { username: user.username });
       } else {
         io.to(room).emit("chat-message", {

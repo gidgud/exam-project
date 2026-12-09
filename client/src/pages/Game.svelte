@@ -10,6 +10,7 @@
   const messages = $state([]);
   let guessText = $state("");
   const { groupId } = $props();
+  let scores = $state([]);
 
   onDestroy(() => {
     socket.disconnect();
@@ -45,6 +46,10 @@
     messages.push(message.username + " guessed the word!");
   });
 
+  socket.on("scores-updated", (list) => {
+    scores = list;
+  });
+
   function startRound() {
     socket.emit("start-round");
   }
@@ -68,6 +73,12 @@
 {:else}
   <p>{warning}</p>
 {/if}
+
+<ul>
+  {#each scores as score (score.username)}
+    <li>{score.username}: {score.points}</li>
+  {/each}
+</ul>
 
 {#each messages as message, index (index)}
   <p>{message}</p>
