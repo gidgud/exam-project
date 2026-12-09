@@ -13,6 +13,7 @@
   let scores = $state([]);
   let secondsLeft = $state(0);
   let interval = null;
+  let gameRunning = $state(false);
 
   onDestroy(() => {
     socket.disconnect();
@@ -31,6 +32,7 @@
 
   socket.on("your-turn", (word) => {
     roundInfo = "Draw: " + word;
+    gameRunning = true;
   });
 
   socket.on("round-started", (message) => {
@@ -39,6 +41,7 @@
       " is drawing " +
       " hint " +
       "_".repeat(message.wordLength);
+    gameRunning = true;
   });
 
   socket.on("timer-started", (data) => {
@@ -67,6 +70,11 @@
     secondsLeft = 0;
   });
 
+  socket.on("game-ended", () => {
+    roundInfo = "Game over!";
+    gameRunning = false;
+  });
+
   function startGame() {
     socket.emit("start-game");
   }
@@ -78,7 +86,9 @@
   }
 </script>
 
-<button onclick={startGame}>Start game</button>
+{#if !gameRunning}
+  <button onclick={startGame}>Start game</button>
+{/if}
 <p>{roundInfo}</p>
 {#if secondsLeft > 0}
   <p>{secondsLeft}s left</p>
