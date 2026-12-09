@@ -54,6 +54,23 @@ export default function gameSockets(io) {
       return;
     }
 
+    socket.on("start-game", () => {
+      const room = socket.data.room;
+      if (!room) return;
+      const game = rooms.get(room);
+
+      if (game.turnOrder) return;
+
+      game.scores = new Map();
+      io.to(room).emit("scores-updated", [...game.scores.values()]);
+
+      const ids = [...game.players.keys()];
+      game.turnOrder = [...ids, ...ids, ...ids];
+      game.turnIndex = 0;
+
+      startRound(io, room);
+    });
+
     socket.on("join-game", (groupId) => {
       const membership = db
         .prepare("SELECT 1 FROM users_group WHERE group_id = ? AND user_id = ?")

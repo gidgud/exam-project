@@ -67,8 +67,8 @@
     secondsLeft = 0;
   });
 
-  function startRound() {
-    socket.emit("start-round");
+  function startGame() {
+    socket.emit("start-game");
   }
 
   function guess(event) {
@@ -78,7 +78,7 @@
   }
 </script>
 
-<button onclick={startRound}>Start round</button>
+<button onclick={startGame}>Start game</button>
 <p>{roundInfo}</p>
 {#if secondsLeft > 0}
   <p>{secondsLeft}s left</p>
