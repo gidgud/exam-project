@@ -11,7 +11,7 @@ const userId = Number(req.params.userId);
   try {
     const user = db
       .prepare(
-        "SELECT id, username, email, role, created_at FROM users WHERE id = ?",
+        "SELECT id, username, email, role, xp, created_at FROM users WHERE id = ?",
       )
       .get(userId);
     res.send({ data: user });
