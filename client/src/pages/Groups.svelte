@@ -4,6 +4,7 @@ import { onMount } from "svelte";
 import { toast } from "svelte-sonner";
 import { fetchGet, fetchPost, fetchDelete } from "../util/fetch.js";
 import { user } from "../stores/userStore.js";
+import { navigate } from "svelte-routing";
 
 let groups = $state([]);
 
@@ -49,24 +50,10 @@ async function joinGroup(event) {
     }
 }
 
-async function deleteGroup(groupId) {
-  const result = await fetchDelete(`/api/groups/${groupId}`);
-  if (result.errorMessage) {
-    toast.error(result.errorMessage);
-  } else {
-    toast.success("Group deleted");
-    await loadGroups();
-  }
-}
 
-async function leaveGroup(groupId) {
-  const result = await fetchDelete(`/api/groups/${groupId}/users/${$user.id}`);
-  if (result.errorMessage) {
-    toast.error(result.errorMessage);
-  } else {
-    toast.success("Left group");
-    await loadGroups();
-  }
+
+function goToGroup(groupId) {
+  navigate(`/groups/${groupId}`);
 }
 
 </script>
@@ -108,18 +95,13 @@ async function leaveGroup(groupId) {
   </thead>
   <tbody>
     {#each groups as group (group.id)}
-      <tr>
+      <tr onclick={() => goToGroup(group.id)} style="cursor: pointer;">
         <td>{group.name}</td>
         <td>{group.members}</td>
         <td>{group.owner_username}</td>
         <td>{group.invite_code}</td>
         <td>{group.created_at}</td>
         <td>
-  {#if $user?.id === group.owner_id}
-    <button onclick={() => deleteGroup(group.id)}>Delete</button>
-  {:else}
-    <button onclick={() => leaveGroup(group.id)}>Leave</button>
-  {/if}
 </td>
       </tr>
     {/each}

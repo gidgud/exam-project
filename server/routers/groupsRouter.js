@@ -5,6 +5,33 @@ import db from "../database/connection.js";
 
 const router = Router();
 
+router.get("/api/groups/:groupId", isAuthenticated, (req, res) => {
+
+    const groupId = Number(req.params.groupId);
+    const sessionUserId = Number(req.session.user.id);
+
+    try {
+        const group = db
+            .prepare(`
+                SELECT groups.*, owner.username AS owner_username
+                FROM groups
+                JOIN users_group ON groups.id = users_group.group_id
+                LEFT JOIN users owner ON groups.owner_id = owner.id
+                WHERE groups.id = ? AND users_group.user_id = ?
+            `)
+            .get(groupId, sessionUserId);
+
+        if (!group) {
+            return res.status(404).send({ errorMessage: "Group not found or access denied." });
+        }
+
+        res.status(200).send({ data: group });
+    } catch {
+        res.status(500).send({ errorMessage: "Could not find group." });
+    }
+
+});
+
 router.get("/api/groups/:groupId/users", isAuthenticated, (req, res) => {
 
 const groupId = Number(req.params.groupId);
@@ -12,7 +39,20 @@ const groupId = Number(req.params.groupId);
 try {
 
     const result = db
-    .prepare("SELECT users.id, users.username FROM users_group JOIN users ON users_group.user_id = users.id WHERE users_group.group_id = ?")
+    .prepare(`
+        SELECT 
+            users.id, 
+            users.username,
+            users.xp,
+            users.total_wins AS global_wins,
+            users.total_games AS global_games,
+            users_group.total_wins AS group_wins,
+            users_group.total_games AS group_games,
+            users_group.joined_at
+        FROM users_group 
+        JOIN users ON users_group.user_id = users.id 
+        WHERE users_group.group_id = ?
+    `)
     .all(groupId);
 
     res.status(200).send({ data: result });
