@@ -85,9 +85,11 @@
   <button onclick={deleteGroup}>Delete Group</button>
   <button onclick={generateNewInviteCode}>Generate new invite code</button>
 {:else}
-   <button onclick={() => removeFromGroup($user.id)}>Leave group</button>
+  <button onclick={() => removeFromGroup($user.id)}>Leave group</button>
 
-{/if}  
+{/if}
+
+<p>Invite Code: {group.invite_code}</p>
 
   <table>
     <thead>
