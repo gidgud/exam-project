@@ -4,6 +4,7 @@
   import { toast } from "svelte-sonner";
   import { user } from "../stores/userStore.js";
   import { navigate } from "svelte-routing";
+  import { calculateLevel } from "../util/calculateLevel.js";
 
   const { userId } = $props();
   let userInformation = $state(null);
@@ -45,7 +46,7 @@
 
    {/if}  
  
-    <span>Total Experience: {userInformation.xp}</span>
+    <span>Level: {calculateLevel(userInformation.xp)}</span>
     <span>Created: {userInformation.created_at}</span>
 
   {#if userInformation.id === $user.id}
