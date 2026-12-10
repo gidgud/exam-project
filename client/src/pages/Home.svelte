@@ -1,1 +1,1 @@
-<h2>Home</h2>
+<h1 class="page-name">Home</h1>
