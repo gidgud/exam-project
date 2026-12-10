@@ -32,6 +32,8 @@
   }
 </script>
 
+<h1 class="page-name">Profile</h1>
+
 <div class="profile">
 
 {#if userInformation}
