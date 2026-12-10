@@ -122,7 +122,7 @@
 
     <div class="game-column-middle">
       {#if secondsLeft > 0}
-        <p>{secondsLeft}s left</p>
+        <p class="timer">{secondsLeft}s left</p>
       {/if}
 
       <DrawingCanvas {socket} />
@@ -136,3 +136,13 @@
     </div>
   </div>
 {/if}
+
+<style>
+
+  .timer {
+    background-color: white;
+    padding: 3px;
+    border-radius: 6px;
+  }
+
+</style>
