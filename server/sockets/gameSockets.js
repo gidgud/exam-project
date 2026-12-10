@@ -146,6 +146,13 @@ export default function gameSockets(io) {
       }
 
       const room = `group-${groupId}`;
+      const existing = rooms.get(room);
+      if (existing && existing.turnOrder) {
+        socket.emit("join-game-error", {
+          errorMessage: "A game is already running, wait for it to finish",
+        });
+        return;
+      }
       socket.join(room);
       socket.data.room = room;
 
@@ -166,15 +173,6 @@ export default function gameSockets(io) {
 
       const game = rooms.get(room);
       socket.emit("scores-updated", [...game.scores.values()]);
-
-      const drawer = game.players.get(game.drawerId);
-      if (game.word && drawer) {
-        socket.emit("round-started", {
-          drawer: drawer.username,
-          wordLength: game.word.length,
-        });
-        socket.emit("timer-started", { msLeft: game.endsAt - Date.now() });
-      }
 
       socket.emit("draw-history", rooms.get(room).lines);
     });
@@ -242,6 +240,13 @@ export default function gameSockets(io) {
           ...rooms.get(room).players.values(),
         ]);
         const game = rooms.get(room);
+        const stillHere = [...game.players.values()].some(
+          (player) => player.id === user.id,
+        );
+        if (!stillHere) {
+          game.scores.delete(user.id);
+          io.to(room).emit("scores-updated", [...game.scores.values()]);
+        }
         if (socket.id === game.drawerId && game.word) {
           endRound(io, room);
         }
