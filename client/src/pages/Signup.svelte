@@ -18,7 +18,9 @@
       toast.error(result.errorMessage);
     } else {
       toast.success("Account created, please log in");
-      navigate("/login");
+      username = "";
+      email = "";
+      password = "";
     }
   }
 </script>

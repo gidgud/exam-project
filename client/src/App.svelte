@@ -35,20 +35,27 @@
   }
 </script>
 
-<Router>
-  <header>
-    <h1 class="app-name">Draw and Guess</h1>
 
-    <nav>
-      {#if $user}
-        <Link to="/profile">Profile</Link>
-        <Link to="/groups">Groups</Link>
-        <button class="logout-button" onclick={logout}>Log out</button>
-        {#if $user.role === "admin"}
-          <Link to="/admin">Admin</Link>
-        {/if}
+
+<Router>
+
+  <header>
+
+  <h1 class="app-name">Draw and Guess</h1>
+
+  <nav>
+
+    {#if $user}
+      <Link to="/profile">Profile</Link>
+      <Link to="/groups">Groups</Link>
+      <button class="logout-button" onclick={logout}>Log out</button>
+      {#if $user.role === "admin"}
+        <Link to="/admin">Admin</Link>
       {/if}
-    </nav>
+
+    {/if}
+  </nav>
+
   </header>
 
   <Route path="/">
@@ -59,7 +66,7 @@
     {:else}
       <Home />
     {/if}
-  </Route>
+</Route>
 
   <Route path="/login"><Login /></Route>
   <Route path="/signup"><Signup /></Route>
