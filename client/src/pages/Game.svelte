@@ -92,6 +92,10 @@
   }
 </script>
 
+<div class="game-columns">
+
+<div class="game-column-left">
+
 {#if !gameRunning}
   <button onclick={startGame}>Start game</button>
 {/if}
@@ -120,9 +124,21 @@
   <p>{message}</p>
 {/each}
 
+</div>
+
+<div class="game-column-middle">
+
 <DrawingCanvas {socket} />
+
+</div>
+
+<div class="game-column-right">
 
 <form onsubmit={guess}>
   <input bind:value={guessText} />
   <button type="submit">Guess</button>
 </form>
+
+</div>
+
+</div>
