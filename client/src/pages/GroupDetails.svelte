@@ -76,10 +76,8 @@
   }
 </script>
 
-<div class="page">
-
 {#if group}
-<h1 class="group-name">{group.name}</h1>
+<h1 class="page-name">{group.name}</h1>
 
 <div class="columns">
 
@@ -117,7 +115,7 @@
 
 <div class="table-container">
 
-  <table class="members-table">
+  <table class="info-table">
     <thead>
     <tr>
       <th class="table-name" colspan="3">Members</th>
@@ -154,91 +152,7 @@
 </div>
 {/if}
 
-</div>
-
 <style>
-
-:root {
-
-    font-family: Arial, Helvetica, sans-serif;
-
-}
-
-button {
-
-    font-family: Arial, Helvetica, sans-serif;
-    border: solid black 1px;
-    cursor: pointer;
-
-}
-
-body {
-    margin: 0;
-    background-color: #4D9E9A;
-}
-
-.page {
-    box-sizing: border-box;
-    display: flex;
-    flex-direction: column;
-}
-
-.group-name {
-
-    text-align: center;
-    font-size: 40px;
-    color: beige;
-    -webkit-text-stroke: 1.5px #346B68;
-
-
-}
-
-.columns {
-
-    display: flex;
-    justify-content: space-evenly;
-    min-height: 70vh;  
-    gap: 2rem;
-    
-
-}
-
-.left-column, .right-column {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-}
-
-.left-column {
-    justify-content: center;
-}
-
-.buttons {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    height: 80%;
-    width: max-content;
-    box-sizing: border-box;
-}
-
-.buttons p{
-
-    font-size: 20px;
-    padding: 8px 8px;
-
-}
-
-.buttons button{
-
-    width: 100%;
-    border-radius: 6px;
-    font-size: 25px;
-    padding: 8px 8px;
-    background-color: beige;
-    border: 2px solid #346B68;
-
-}
 
 .invite-code{
     
@@ -258,12 +172,6 @@ body {
 
 }
 
-.invite-code button{
-
-    font-size: 15px;
-
-}
-
 .buttons .red-button{
 
     background-color: rgb(255, 86, 86);
@@ -272,48 +180,15 @@ body {
 
 }
 
-.table-container{
+.buttons button{
 
-    
-    width: 60vw;    
-    height: 100%;
-    background-color: beige;
-    border-radius: 6px;
-    border: 2px solid #346B68;
-
-}
-
-.members-table {
-    width: 100%;
-    
-    
-}
-
-.members-table .table-name {
-    text-align: center;
     font-size: 24px;
-    border-bottom: none;
-}
-
-.members-table th,
-.members-table td {
-    text-align: left;
-    padding: 0.75rem 1rem;
-    border-bottom: 1px solid #ddd;
-    width: 33%;
-}
-
-.members-table .number-value {
-    text-align: center;
-}
-
-.members-table .remove-button button {
-
-    background-color: rgb(255, 86, 86);
-    border: 2px solid red;
-    color: white;
-    border-radius: 6px;
 
 }
+
+.invite-code button {
+    font-size: 16px;
+}
+
 
 </style>
