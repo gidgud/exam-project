@@ -77,6 +77,10 @@ function startRound(io, room) {
   }, ROUND_MS);
 
   const word = words[Math.floor(Math.random() * words.length)];
+  const hint = word
+    .split(" ")
+    .map((part) => "_".repeat(part.length))
+    .join(" ");
   game.drawerId = drawerId;
   game.word = word;
   game.endsAt = Date.now() + ROUND_MS;
@@ -86,7 +90,7 @@ function startRound(io, room) {
     .except(drawerId)
     .emit("round-started", {
       drawer: game.players.get(drawerId).username,
-      wordLength: word.length,
+      hint: hint,
     });
 }
 

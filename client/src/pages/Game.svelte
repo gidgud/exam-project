@@ -37,11 +37,7 @@
   });
 
   socket.on("round-started", (message) => {
-    roundInfo =
-      message.drawer +
-      " is drawing " +
-      " hint " +
-      "_".repeat(message.wordLength);
+    roundInfo = message.drawer + " is drawing, hint: " + message.hint;
     gameRunning = true;
   });
 
