@@ -1,0 +1,59 @@
+.round-info {
+  height: 36px;
+  line-height: 36px;
+  text-align: center;
+  font-size: 24px;
+  font-weight: bold;
+  margin: 15px 0;
+}
+
+.game-columns {
+  display: grid;
+  grid-template-columns: auto auto auto;
+  align-items: stretch;
+  justify-content: space-evenly;
+}
+
+.game-column-middle {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.game-column-middle p {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  font-weight: bold;
+  font-size: 18px;
+  pointer-events: none;
+}
+
+canvas {
+  border: 1px solid black;
+  align-self: center;
+  background-color: white;
+  margin: 0;
+}
+
+.game-column-left,
+.game-column-right {
+  justify-content: center;
+  align-items: center;
+  background-color: white;
+  width: 250px;
+  justify-self: center;
+}
+
+.game-column-left {
+}
+
+.chat-button {
+  width: 100%;
+  border-radius: 6px;
+  font-size: 16px;
+  cursor: pointer;
+}

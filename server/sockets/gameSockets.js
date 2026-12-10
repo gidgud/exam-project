@@ -4,12 +4,21 @@ import { words } from "../util/words.js";
 const rooms = new Map();
 const ROUND_MS = 60 * 1000;
 const PAUSE_MS = 5 * 1000;
+const MAX_LINES = 5000;
 
-function endGame(io, room) {
-  const game = rooms.get(room);
-  if (!game) return;
-  game.turnOrder = null;
-  io.to(room).emit("game-ended", { scores: [...game.scores.values()] });
+function addPoints(scores, id, username, amount) {
+  if (!scores.has(id)) {
+    scores.set(id, { username, points: 0 });
+  }
+  scores.get(id).points += amount;
+}
+
+function isValidLine(line) {
+  if (typeof line !== "object" || line === null) {
+    return false;
+  }
+  const values = [line.fromX, line.fromY, line.toX, line.toY];
+  return values.every((value) => Number.isFinite(value));
 }
 
 function startRound(io, room) {
@@ -36,6 +45,10 @@ function startRound(io, room) {
   }, ROUND_MS);
 
   const word = words[Math.floor(Math.random() * words.length)];
+  const hint = word
+    .split(" ")
+    .map((part) => "_".repeat(part.length))
+    .join(" ");
   game.drawerId = drawerId;
   game.word = word;
   game.endsAt = Date.now() + ROUND_MS;
@@ -45,7 +58,7 @@ function startRound(io, room) {
     .except(drawerId)
     .emit("round-started", {
       drawer: game.players.get(drawerId).username,
-      wordLength: word.length,
+      hint: hint,
     });
 }
 
@@ -61,11 +74,51 @@ function endRound(io, room) {
   }, PAUSE_MS);
 }
 
-function addPoints(scores, id, username, amount) {
-  if (!scores.has(id)) {
-    scores.set(id, { username, points: 0 });
+function endGame(io, room) {
+  const game = rooms.get(room);
+  if (!game) return;
+  game.turnOrder = null;
+
+  const entries = [...game.scores.entries()];
+  const presentIds = [...game.players.values()].map((player) => player.id);
+  const presentEntries = entries.filter((entry) =>
+    presentIds.includes(entry[0]),
+  );
+  const points = presentEntries.map((entry) => entry[1].points);
+  const maxPoints = Math.max(0, ...points);
+  const winnerEntries = presentEntries.filter(
+    (entry) => entry[1].points === maxPoints,
+  );
+  const winners = winnerEntries.map((entry) => entry[1].username);
+  const winnerIds = winnerEntries.map((entry) => entry[0]);
+  const uniqueIds = [...new Set(presentIds)];
+
+  const saveResults = db.transaction(() => {
+    uniqueIds.forEach((id) => {
+      const score = game.scores.get(id);
+      const points = score ? score.points : 0;
+      const win = winnerIds.includes(id) ? 1 : 0;
+
+      db.prepare(
+        "UPDATE users SET xp = xp + ?, total_wins = total_wins + ?, total_games = total_games + 1 WHERE id = ?",
+      ).run(points, win, id);
+
+      db.prepare(
+        "UPDATE users_group SET total_wins = total_wins + ?, total_games = total_games + 1 WHERE group_id = ? AND user_id = ?",
+      ).run(win, game.groupId, id);
+    });
+  });
+
+  try {
+    saveResults();
+  } catch (error) {
+    console.error("Could not save game results", error);
   }
-  scores.get(id).points += amount;
+
+  io.to(room).emit("game-ended", {
+    scores: [...game.scores.values()],
+    winners: winners,
+  });
 }
 
 export default function gameSockets(io) {
@@ -75,6 +128,55 @@ export default function gameSockets(io) {
       socket.disconnect();
       return;
     }
+
+    socket.on("join-game", (rawGroupId) => {
+      const groupId = Number(rawGroupId);
+      if (!Number.isInteger(groupId)) {
+        socket.emit("join-game-error", { errorMessage: "Invalid group" });
+        return;
+      }
+      const membership = db
+        .prepare("SELECT 1 FROM users_group WHERE group_id = ? AND user_id = ?")
+        .get(groupId, user.id);
+
+      if (!membership) {
+        socket.emit("join-game-error", {
+          errorMessage: "You are not a member of this group",
+        });
+        return;
+      }
+
+      const room = `group-${groupId}`;
+      const existing = rooms.get(room);
+      if (existing && existing.turnOrder) {
+        socket.emit("join-game-error", {
+          errorMessage: "A game is already running, wait for it to finish",
+        });
+        return;
+      }
+      socket.join(room);
+      socket.data.room = room;
+
+      if (!rooms.has(room)) {
+        rooms.set(room, {
+          players: new Map(),
+          lines: [],
+          scores: new Map(),
+          groupId: groupId,
+        });
+      }
+
+      rooms
+        .get(room)
+        .players.set(socket.id, { id: user.id, username: user.username });
+
+      io.to(room).emit("player-updated", [...rooms.get(room).players.values()]);
+
+      const game = rooms.get(room);
+      socket.emit("scores-updated", [...game.scores.values()]);
+
+      socket.emit("draw-history", rooms.get(room).lines);
+    });
 
     socket.on("start-game", () => {
       const room = socket.data.room;
@@ -93,58 +195,25 @@ export default function gameSockets(io) {
       startRound(io, room);
     });
 
-    socket.on("join-game", (groupId) => {
-      const membership = db
-        .prepare("SELECT 1 FROM users_group WHERE group_id = ? AND user_id = ?")
-        .get(groupId, user.id);
-
-      if (!membership) {
-        socket.emit("join-game-error", {
-          errorMessage: "You are not a member of this group",
-        });
-        return;
-      }
-
-      const room = `group-${groupId}`;
-      socket.join(room);
-      socket.data.room = room;
-
-      if (!rooms.has(room)) {
-        rooms.set(room, { players: new Map(), lines: [], scores: new Map() });
-      }
-
-      rooms
-        .get(room)
-        .players.set(socket.id, { id: user.id, username: user.username });
-
-      io.to(room).emit("player-updated", [...rooms.get(room).players.values()]);
-
-      const game = rooms.get(room);
-      socket.emit("scores-updated", [...game.scores.values()]);
-
-      const drawer = game.players.get(game.drawerId);
-      if (game.word && drawer) {
-        socket.emit("round-started", {
-          drawer: drawer.username,
-          wordLength: game.word.length,
-        });
-        socket.emit("timer-started", { msLeft: game.endsAt - Date.now() });
-      }
-
-      socket.emit("draw-history", rooms.get(room).lines);
-    });
-
     socket.on("draw-line", (line) => {
       const room = socket.data.room;
       if (!room) {
         return;
       }
+      if (!isValidLine(line)) return;
+      const cleanLine = {
+        fromX: line.fromX,
+        fromY: line.fromY,
+        toX: line.toX,
+        toY: line.toY,
+      };
       const game = rooms.get(room);
       if (socket.id !== game.drawerId) {
         return;
       }
-      rooms.get(room).lines.push(line);
-      socket.to(room).emit("draw-line", line);
+      if (game.lines.length >= MAX_LINES) return;
+      rooms.get(room).lines.push(cleanLine);
+      socket.to(room).emit("draw-line", cleanLine);
     });
 
     socket.on("guess", (guess) => {
@@ -196,6 +265,17 @@ export default function gameSockets(io) {
         io.to(room).emit("player-updated", [
           ...rooms.get(room).players.values(),
         ]);
+        const game = rooms.get(room);
+        const stillHere = [...game.players.values()].some(
+          (player) => player.id === user.id,
+        );
+        if (!stillHere) {
+          game.scores.delete(user.id);
+          io.to(room).emit("scores-updated", [...game.scores.values()]);
+        }
+        if (socket.id === game.drawerId && game.word) {
+          endRound(io, room);
+        }
       }
     });
   });
