@@ -32,20 +32,103 @@
   }
 </script>
 
+<h1 class="page-name">Profile</h1>
+
+<div class="profile">
+
 {#if userInformation}
+
+<div class="profile-info">
+
+<h1>
+      {userInformation.id === $user.id ? "My profile" : userInformation.username}
+</h1>
+
+<table class="profile-table">
+        <tbody>
+          {#if userInformation.id === $user.id}
+            <tr>
+              <td class="label">Email</td>
+              <td class="value">{userInformation.email}</td>
+            </tr>
+          {/if}
+          <tr>
+            <td class="label">Level</td>
+            <td class="value">{calculateLevel(userInformation.xp)}</td>
+          </tr>
+          <tr>
+            <td class="label">Created</td>
+            <td class="value">{userInformation.created_at}</td>
+          </tr>
+        </tbody>
+      </table>  
+
   {#if userInformation.id === $user.id}
-    <h1>My profile</h1>
-    <span>Email: {userInformation.email}</span>
-  {:else}
-    <h1>{userInformation.username}</h1>
+    <button class="red-button" onclick={deleteUser}>Delete User</button>
   {/if}
 
-  <span>Level: {calculateLevel(userInformation.xp)}</span>
-  <span>Created: {userInformation.created_at}</span>
+  </div>
 
-  {#if userInformation.id === $user.id}
-    <button onclick={deleteUser}>Delete User</button>
-  {/if}
 {:else}
   <p>Loading...</p>
 {/if}
+
+
+
+</div>
+
+<style>
+
+  .profile{
+
+    display: flex;
+    text-align: center;
+    justify-content: center;
+    align-items: center;
+    padding-top: 20px;
+
+  }
+
+  .profile h1 {
+    text-align: center;
+    margin: 0%;
+    padding: 0%;
+    font-size: 40px;
+  }
+
+  .profile-info {
+
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    width: 60%;
+    padding: 1.5rem;
+    box-sizing: border-box;
+    background-color: beige;
+    border: 2px solid #346B68;
+    border-radius: 6px;
+    text-align: left;
+}
+
+.profile-info {
+
+  font-size: 40px;
+  align-items: center;
+
+}
+
+.profile-table td {
+  padding: 0.1rem 2rem;
+}
+
+.profile-info .red-button {
+
+    background-color: rgb(255, 86, 86);
+    border: 2px solid red;
+    color: white;
+    border-radius: 6px;
+
+}
+
+
+</style>
