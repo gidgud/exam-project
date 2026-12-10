@@ -92,17 +92,15 @@
   }
 </script>
 
+<p class="round-info">{roundInfo}</p>
+
 <div class="game-columns">
 
 <div class="game-column-left">
 
-{#if !gameRunning}
-  <button onclick={startGame}>Start game</button>
-{/if}
-<p>{roundInfo}</p>
-{#if secondsLeft > 0}
-  <p>{secondsLeft}s left</p>
-{/if}
+
+
+<p>Players in lobby</p>
 
 {#if !warning}
   <ul>
@@ -112,6 +110,10 @@
   </ul>
 {:else}
   <p>{warning}</p>
+{/if}
+
+{#if !gameRunning}
+  <button onclick={startGame}>Start game</button>
 {/if}
 
 <ul>
@@ -128,15 +130,20 @@
 
 <div class="game-column-middle">
 
+
+{#if secondsLeft > 0}
+  <p>{secondsLeft}s left</p>
+{/if}
+
 <DrawingCanvas {socket} />
 
 </div>
 
 <div class="game-column-right">
 
-<form onsubmit={guess}>
+<form class="chat-button" onsubmit={guess}>
   <input bind:value={guessText} />
-  <button type="submit">Guess</button>
+  <button type="submit">Send</button>
 </form>
 
 </div>

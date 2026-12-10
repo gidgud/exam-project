@@ -91,6 +91,7 @@
 <style>
   canvas {
     border: 1px solid black;
-    align-self: center;
+    width: 750px;
+    height: 550px;
   }
 </style>
