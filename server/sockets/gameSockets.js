@@ -6,51 +6,19 @@ const ROUND_MS = 60 * 1000;
 const PAUSE_MS = 5 * 1000;
 const MAX_LINES = 5000;
 
-function endGame(io, room) {
-  const game = rooms.get(room);
-  if (!game) return;
-  game.turnOrder = null;
-
-  const entries = [...game.scores.entries()];
-  const presentIds = [...game.players.values()].map((player) => player.id);
-  const presentEntries = entries.filter((entry) =>
-    presentIds.includes(entry[0]),
-  );
-  const points = presentEntries.map((entry) => entry[1].points);
-  const maxPoints = Math.max(0, ...points);
-  const winnerEntries = presentEntries.filter(
-    (entry) => entry[1].points === maxPoints,
-  );
-  const winners = winnerEntries.map((entry) => entry[1].username);
-  const winnerIds = winnerEntries.map((entry) => entry[0]);
-  const uniqueIds = [...new Set(presentIds)];
-
-  const saveResults = db.transaction(() => {
-    uniqueIds.forEach((id) => {
-      const score = game.scores.get(id);
-      const points = score ? score.points : 0;
-      const win = winnerIds.includes(id) ? 1 : 0;
-
-      db.prepare(
-        "UPDATE users SET xp = xp + ?, total_wins = total_wins + ?, total_games = total_games + 1 WHERE id = ?",
-      ).run(points, win, id);
-
-      db.prepare(
-        "UPDATE users_group SET total_wins = total_wins + ?, total_games = total_games + 1 WHERE group_id = ? AND user_id = ?",
-      ).run(win, game.groupId, id);
-    });
-  });
-
-  try {
-    saveResults();
-  } catch (error) {
-    console.error("Could not save game results", error);
+function addPoints(scores, id, username, amount) {
+  if (!scores.has(id)) {
+    scores.set(id, { username, points: 0 });
   }
+  scores.get(id).points += amount;
+}
 
-  io.to(room).emit("game-ended", {
-    scores: [...game.scores.values()],
-    winners: winners,
-  });
+function isValidLine(line) {
+  if (typeof line !== "object" || line === null) {
+    return false;
+  }
+  const values = [line.fromX, line.fromY, line.toX, line.toY];
+  return values.every((value) => Number.isFinite(value));
 }
 
 function startRound(io, room) {
@@ -106,19 +74,51 @@ function endRound(io, room) {
   }, PAUSE_MS);
 }
 
-function addPoints(scores, id, username, amount) {
-  if (!scores.has(id)) {
-    scores.set(id, { username, points: 0 });
-  }
-  scores.get(id).points += amount;
-}
+function endGame(io, room) {
+  const game = rooms.get(room);
+  if (!game) return;
+  game.turnOrder = null;
 
-function isValidLine(line) {
-  if (typeof line !== "object" || line === null) {
-    return false;
+  const entries = [...game.scores.entries()];
+  const presentIds = [...game.players.values()].map((player) => player.id);
+  const presentEntries = entries.filter((entry) =>
+    presentIds.includes(entry[0]),
+  );
+  const points = presentEntries.map((entry) => entry[1].points);
+  const maxPoints = Math.max(0, ...points);
+  const winnerEntries = presentEntries.filter(
+    (entry) => entry[1].points === maxPoints,
+  );
+  const winners = winnerEntries.map((entry) => entry[1].username);
+  const winnerIds = winnerEntries.map((entry) => entry[0]);
+  const uniqueIds = [...new Set(presentIds)];
+
+  const saveResults = db.transaction(() => {
+    uniqueIds.forEach((id) => {
+      const score = game.scores.get(id);
+      const points = score ? score.points : 0;
+      const win = winnerIds.includes(id) ? 1 : 0;
+
+      db.prepare(
+        "UPDATE users SET xp = xp + ?, total_wins = total_wins + ?, total_games = total_games + 1 WHERE id = ?",
+      ).run(points, win, id);
+
+      db.prepare(
+        "UPDATE users_group SET total_wins = total_wins + ?, total_games = total_games + 1 WHERE group_id = ? AND user_id = ?",
+      ).run(win, game.groupId, id);
+    });
+  });
+
+  try {
+    saveResults();
+  } catch (error) {
+    console.error("Could not save game results", error);
   }
-  const values = [line.fromX, line.fromY, line.toX, line.toY];
-  return values.every((value) => Number.isFinite(value));
+
+  io.to(room).emit("game-ended", {
+    scores: [...game.scores.values()],
+    winners: winners,
+  });
 }
 
 export default function gameSockets(io) {
@@ -128,23 +128,6 @@ export default function gameSockets(io) {
       socket.disconnect();
       return;
     }
-
-    socket.on("start-game", () => {
-      const room = socket.data.room;
-      if (!room) return;
-      const game = rooms.get(room);
-
-      if (game.turnOrder) return;
-
-      game.scores = new Map();
-      io.to(room).emit("scores-updated", [...game.scores.values()]);
-
-      const ids = [...game.players.keys()];
-      game.turnOrder = [...ids, ...ids, ...ids];
-      game.turnIndex = 0;
-
-      startRound(io, room);
-    });
 
     socket.on("join-game", (rawGroupId) => {
       const groupId = Number(rawGroupId);
@@ -193,6 +176,23 @@ export default function gameSockets(io) {
       socket.emit("scores-updated", [...game.scores.values()]);
 
       socket.emit("draw-history", rooms.get(room).lines);
+    });
+
+    socket.on("start-game", () => {
+      const room = socket.data.room;
+      if (!room) return;
+      const game = rooms.get(room);
+
+      if (game.turnOrder) return;
+
+      game.scores = new Map();
+      io.to(room).emit("scores-updated", [...game.scores.values()]);
+
+      const ids = [...game.players.keys()];
+      game.turnOrder = [...ids, ...ids, ...ids];
+      game.turnIndex = 0;
+
+      startRound(io, room);
     });
 
     socket.on("draw-line", (line) => {

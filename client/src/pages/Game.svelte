@@ -4,17 +4,17 @@
   import { onDestroy } from "svelte";
   import { Link } from "svelte-routing";
 
+  const { groupId } = $props();
   const socket = io();
   let players = $state([]);
   let warning = $state("");
   let roundInfo = $state("");
   const messages = $state([]);
   let guessText = $state("");
-  const { groupId } = $props();
   let scores = $state([]);
   let secondsLeft = $state(0);
-  let interval = null;
   let gameRunning = $state(false);
+  let interval = null;
 
   onDestroy(() => {
     socket.disconnect();

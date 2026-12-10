@@ -1,1 +1,18 @@
-export const words = ["cat", "doggie", "the empire state building"];
+export const words = [
+  "Cat",
+  "Dog",
+  "The South Tower",
+  "SpongeBob",
+  "The Rizzler",
+  "Big Justice",
+  "Bring the boom",
+  "Tung Tung Tung Sahur",
+  "Bombardio Crocodillo",
+  "The Pentagon",
+  "Burger",
+  "Wombat",
+  "Sofus Winther",
+  "Morten",
+  "Olivia",
+  "BOOM",
+];
