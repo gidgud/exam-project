@@ -43,7 +43,9 @@
   }
 
   async function generateNewInviteCode() {
-    const result = await fetchPost(`/api/groups/${groupId}/generate-new-invite-code`);
+    const result = await fetchPost(
+      `/api/groups/${groupId}/generate-new-invite-code`,
+    );
     if (result.errorMessage) {
       toast.error(result.errorMessage);
     } else {
@@ -53,17 +55,17 @@
   }
 
   async function removeFromGroup(memberId) {
-  const result = await fetchDelete(
-    `/api/groups/${groupId}/users/${memberId}`,
-  );
-  if (result.errorMessage) {
-    toast.error(result.errorMessage);
-  } else if (memberId === $user.id) {
-    toast.success("Left group");
-    navigate("/groups"); 
-  } else {
-    toast.success("User removed from group");
-    loadGroupDetails();
+    const result = await fetchDelete(
+      `/api/groups/${groupId}/users/${memberId}`,
+    );
+    if (result.errorMessage) {
+      toast.error(result.errorMessage);
+    } else if (memberId === $user.id) {
+      toast.success("Left group");
+      navigate("/groups");
+    } else {
+      toast.success("User removed from group");
+      loadGroupDetails();
     }
   }
 
@@ -77,118 +79,99 @@
 </script>
 
 {#if group}
-<h1 class="page-name">{group.name}</h1>
+  <h1 class="page-name">{group.name}</h1>
 
-<div class="columns">
+  <div class="columns">
+    <div class="left-column">
+      <div class="buttons">
+        <button onclick={() => goToGame(group.id)}>Start game</button>
 
-<div class="left-column">
+        <div class="invite-code">
+          <p>Invite Code: {group.invite_code}</p>
 
-<div class="buttons">
+          {#if $user?.id === group.owner_id}
+            <button onclick={generateNewInviteCode}
+              >Generate new invite code</button
+            >
+          {/if}
+        </div>
 
-<button onclick={() => goToGame(group.id)}>Start game</button>
+        {#if $user?.id === group.owner_id}
+          <button class="red-button" onclick={deleteGroup}>Delete Group</button>
+        {:else}
+          <button class="red-button" onclick={() => removeFromGroup($user.id)}
+            >Leave group</button
+          >
+        {/if}
+      </div>
+    </div>
 
-<div class="invite-code">
-
-<p>Invite Code: {group.invite_code}</p>
-
-{#if $user?.id === group.owner_id}
-  
-  <button onclick={generateNewInviteCode}>Generate new invite code</button>
-
-{/if}
-
-
-</div>
-  
-{#if $user?.id === group.owner_id}
-  <button class="red-button" onclick={deleteGroup}>Delete Group</button>
-{:else}  
-  <button class="red-button" onclick={() => removeFromGroup($user.id)}>Leave group</button>
-{/if}
-
-</div>
-
-</div>
-
-
-<div class="right-column">
-
-<div class="table-container">
-
-  <table class="info-table">
-    <thead>
-    <tr>
-      <th class="table-name" colspan="3">Members</th>
-    </tr>
-      <tr>
-        <th>Username</th>
-        <th class="number-value">Group Wins</th>
-        <th class="number-value">Group Games</th>
-        <th class="remove-button"></th>
-      </tr>
-    </thead>
-    <tbody>
-      {#each members as member (member.id)}
-        <tr onclick={() => goToProfile(member.id)}>
-          <td>{member.username} ({calculateLevel(member.xp)})</td>
-          <td class="number-value">{member.group_wins}</td>
-          <td class="number-value">{member.group_games}</td>
-          <td class="remove-button">
-            {#if member.id !== group.owner_id && $user?.id === group.owner_id}
-              <button onclick={(e) => {
-              e.stopPropagation();
-              removeFromGroup(member.id);
-            }}>Remove</button>
-            {/if}
-          </td>
-        </tr>
-      {/each}
-    </tbody>
-  </table>
-</div>  
-
-</div>
-
-</div>
+    <div class="right-column">
+      <div class="table-container">
+        <table class="info-table">
+          <thead>
+            <tr>
+              <th class="table-name" colspan="3">Members</th>
+            </tr>
+            <tr>
+              <th>Username</th>
+              <th class="number-value">Group Wins</th>
+              <th class="number-value">Group Games</th>
+              <th class="remove-button"></th>
+            </tr>
+          </thead>
+          <tbody>
+            {#each members as member (member.id)}
+              <tr onclick={() => goToProfile(member.id)}>
+                <td>{member.username} ({calculateLevel(member.xp)})</td>
+                <td class="number-value">{member.group_wins}</td>
+                <td class="number-value">{member.group_games}</td>
+                <td class="remove-button">
+                  {#if member.id !== group.owner_id && $user?.id === group.owner_id}
+                    <button
+                      onclick={(e) => {
+                        e.stopPropagation();
+                        removeFromGroup(member.id);
+                      }}>Remove</button
+                    >
+                  {/if}
+                </td>
+              </tr>
+            {/each}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
 {/if}
 
 <style>
-
-.invite-code{
-    
+  .invite-code {
     padding: 8px 0px;
     border-radius: 6px;
     background-color: #327571;
     padding: 20px 20px;
-    border: 2px solid #346B68;
-}
+    border: 2px solid #346b68;
+  }
 
-.invite-code p{
-    
+  .invite-code p {
     text-align: center;
     margin: 0px;
     color: beige;
     font-size: 20;
+  }
 
-}
-
-.buttons .red-button{
-
+  .buttons .red-button {
     background-color: rgb(255, 86, 86);
     border: 2px solid red;
     color: white;
+  }
 
-}
-
-.buttons button{
-
+  .buttons button {
     font-size: 24px;
+  }
 
-}
-
-.invite-code button {
+  .invite-code button {
     font-size: 16px;
-}
-
-
+  }
 </style>

@@ -35,33 +35,32 @@
   }
 </script>
 
-
-
 <Router>
-
   <header>
+    <h1 class="app-name">Draw and Guess</h1>
 
-  <h1 class="app-name">Draw and Guess</h1>
-
-  <nav>
-    <Link to="/">Home</Link>
-
-    {#if $user}
-      <Link to="/profile">Profile</Link>
-      <Link to="/groups">Groups</Link>
-      <button class="logout-button" onclick={logout}>Log out</button>
-      {#if $user.role === "admin"}
-        <Link to="/admin">Admin</Link>
+    <nav>
+      {#if $user}
+        <Link to="/profile">Profile</Link>
+        <Link to="/groups">Groups</Link>
+        <button class="logout-button" onclick={logout}>Log out</button>
+        {#if $user.role === "admin"}
+          <Link to="/admin">Admin</Link>
+        {/if}
       {/if}
-    {:else}
-      <Link to="/login">Login</Link>
-      <Link to="/signup">Sign Up</Link>
-    {/if}
-  </nav>
-
+    </nav>
   </header>
 
-  <Route path="/"><Home /></Route>
+  <Route path="/">
+    {#if !$authChecked}
+      <p>Loading</p>
+    {:else if $user}
+      <Groups />
+    {:else}
+      <Home />
+    {/if}
+  </Route>
+
   <Route path="/login"><Login /></Route>
   <Route path="/signup"><Signup /></Route>
   <Route path="/profile">
