@@ -241,6 +241,10 @@ export default function gameSockets(io) {
         io.to(room).emit("player-updated", [
           ...rooms.get(room).players.values(),
         ]);
+        const game = rooms.get(room);
+        if (socket.id === game.drawerId && game.word) {
+          endRound(io, room);
+        }
       }
     });
   });
