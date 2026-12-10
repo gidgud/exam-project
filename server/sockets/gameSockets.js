@@ -4,6 +4,7 @@ import { words } from "../util/words.js";
 const rooms = new Map();
 const ROUND_MS = 60 * 1000;
 const PAUSE_MS = 5 * 1000;
+const MAX_LINES = 5000;
 
 function endGame(io, room) {
   const game = rooms.get(room);
@@ -108,6 +109,14 @@ function addPoints(scores, id, username, amount) {
   scores.get(id).points += amount;
 }
 
+function isValidLine(line) {
+  if (typeof line !== "object" || line === null) {
+    return false;
+  }
+  const values = [line.fromX, line.fromY, line.toX, line.toY];
+  return values.every((value) => Number.isFinite(value));
+}
+
 export default function gameSockets(io) {
   io.on("connection", (socket) => {
     const user = socket.request.session.user;
@@ -133,7 +142,12 @@ export default function gameSockets(io) {
       startRound(io, room);
     });
 
-    socket.on("join-game", (groupId) => {
+    socket.on("join-game", (rawGroupId) => {
+      const groupId = Number(rawGroupId);
+      if (!Number.isInteger(groupId)) {
+        socket.emit("join-game-error", { errorMessage: "Invalid group" });
+        return;
+      }
       const membership = db
         .prepare("SELECT 1 FROM users_group WHERE group_id = ? AND user_id = ?")
         .get(groupId, user.id);
@@ -182,12 +196,20 @@ export default function gameSockets(io) {
       if (!room) {
         return;
       }
+      if (!isValidLine(line)) return;
+      const cleanLine = {
+        fromX: line.fromX,
+        fromY: line.fromY,
+        toX: line.toX,
+        toY: line.toY,
+      };
       const game = rooms.get(room);
       if (socket.id !== game.drawerId) {
         return;
       }
-      rooms.get(room).lines.push(line);
-      socket.to(room).emit("draw-line", line);
+      if (game.lines.length >= MAX_LINES) return;
+      rooms.get(room).lines.push(cleanLine);
+      socket.to(room).emit("draw-line", cleanLine);
     });
 
     socket.on("guess", (guess) => {
