@@ -70,8 +70,14 @@
     secondsLeft = 0;
   });
 
-  socket.on("game-ended", () => {
-    roundInfo = "Game over!";
+  socket.on("game-ended", (data) => {
+    if (data.winners.length === 0) {
+      roundInfo = "Game over! No winner";
+    } else if (data.winners.length === 1) {
+      roundInfo = "Game over! Winner: " + data.winners[0];
+    } else {
+      roundInfo = "Game over! Tie: " + data.winners.join(", ");
+    }
     gameRunning = false;
   });
 

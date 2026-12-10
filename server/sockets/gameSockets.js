@@ -9,7 +9,47 @@ function endGame(io, room) {
   const game = rooms.get(room);
   if (!game) return;
   game.turnOrder = null;
-  io.to(room).emit("game-ended", { scores: [...game.scores.values()] });
+
+  const entries = [...game.scores.entries()];
+  const presentIds = [...game.players.values()].map((player) => player.id);
+  const presentEntries = entries.filter((entry) =>
+    presentIds.includes(entry[0]),
+  );
+  const points = presentEntries.map((entry) => entry[1].points);
+  const maxPoints = Math.max(0, ...points);
+  const winnerEntries = presentEntries.filter(
+    (entry) => entry[1].points === maxPoints,
+  );
+  const winners = winnerEntries.map((entry) => entry[1].username);
+  const winnerIds = winnerEntries.map((entry) => entry[0]);
+  const uniqueIds = [...new Set(presentIds)];
+
+  const saveResults = db.transaction(() => {
+    uniqueIds.forEach((id) => {
+      const score = game.scores.get(id);
+      const points = score ? score.points : 0;
+      const win = winnerIds.includes(id) ? 1 : 0;
+
+      db.prepare(
+        "UPDATE users SET xp = xp + ?, total_wins = total_wins + ?, total_games = total_games + 1 WHERE id = ?",
+      ).run(points, win, id);
+
+      db.prepare(
+        "UPDATE users_group SET total_wins = total_wins + ?, total_games = total_games + 1 WHERE group_id = ? AND user_id = ?",
+      ).run(win, game.groupId, id);
+    });
+  });
+
+  try {
+    saveResults();
+  } catch (error) {
+    console.error("Could not save game results", error);
+  }
+
+  io.to(room).emit("game-ended", {
+    scores: [...game.scores.values()],
+    winners: winners,
+  });
 }
 
 function startRound(io, room) {
@@ -110,7 +150,12 @@ export default function gameSockets(io) {
       socket.data.room = room;
 
       if (!rooms.has(room)) {
-        rooms.set(room, { players: new Map(), lines: [], scores: new Map() });
+        rooms.set(room, {
+          players: new Map(),
+          lines: [],
+          scores: new Map(),
+          groupId: groupId,
+        });
       }
 
       rooms
