@@ -35,16 +35,15 @@
 <h1 class="page-name">Profile</h1>
 
 <div class="profile">
+  {#if userInformation}
+    <div class="profile-info">
+      <h1>
+        {userInformation.id === $user.id
+          ? "My profile"
+          : userInformation.username}
+      </h1>
 
-{#if userInformation}
-
-<div class="profile-info">
-
-<h1>
-      {userInformation.id === $user.id ? "My profile" : userInformation.username}
-</h1>
-
-<table class="profile-table">
+      <table class="profile-table">
         <tbody>
           {#if userInformation.id === $user.id}
             <tr>
@@ -61,32 +60,24 @@
             <td class="value">{userInformation.created_at}</td>
           </tr>
         </tbody>
-      </table>  
+      </table>
 
-  {#if userInformation.id === $user.id}
-    <button class="red-button" onclick={deleteUser}>Delete User</button>
+      {#if userInformation.id === $user.id}
+        <button class="red-button" onclick={deleteUser}>Delete User</button>
+      {/if}
+    </div>
+  {:else}
+    <p>Loading...</p>
   {/if}
-
-  </div>
-
-{:else}
-  <p>Loading...</p>
-{/if}
-
-
-
 </div>
 
 <style>
-
-  .profile{
-
+  .profile {
     display: flex;
     text-align: center;
     justify-content: center;
     align-items: center;
     padding-top: 20px;
-
   }
 
   .profile h1 {
@@ -97,7 +88,6 @@
   }
 
   .profile-info {
-
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
@@ -105,30 +95,24 @@
     padding: 1.5rem;
     box-sizing: border-box;
     background-color: beige;
-    border: 2px solid #346B68;
+    border: 2px solid #346b68;
     border-radius: 6px;
     text-align: left;
-}
+  }
 
-.profile-info {
+  .profile-info {
+    font-size: 40px;
+    align-items: center;
+  }
 
-  font-size: 40px;
-  align-items: center;
+  .profile-table td {
+    padding: 0.1rem 2rem;
+  }
 
-}
-
-.profile-table td {
-  padding: 0.1rem 2rem;
-}
-
-.profile-info .red-button {
-
+  .profile-info .red-button {
     background-color: rgb(255, 86, 86);
     border: 2px solid red;
     color: white;
     border-radius: 6px;
-
-}
-
-
+  }
 </style>

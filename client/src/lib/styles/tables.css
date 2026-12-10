@@ -1,41 +1,37 @@
 .table-container {
-    width: 60vw;
-    height: 90%;
-    margin: 0 auto;
-    background-color: beige;
-    border-radius: 6px;
-    border: 2px solid #346B68;
+  width: 60vw;
+  height: 90%;
+  margin: 0 auto;
+  background-color: beige;
+  border-radius: 6px;
+  border: 2px solid #346b68;
 }
 
-
 .info-table {
-    width: 100%;
-    
+  width: 100%;
 }
 
 .info-table .table-name {
-    text-align: center;
-    font-size: 24px;
-    border-bottom: none;
+  text-align: center;
+  font-size: 24px;
+  border-bottom: none;
 }
 
 .info-table th,
 .info-table td {
-    text-align: left;
-    padding: 0.75rem 1rem;
-    border-bottom: 1px solid #ddd;
-    width: 33%;
+  text-align: left;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid #ddd;
+  width: 33%;
 }
 
 .info-table .number-value {
-    text-align: center;
+  text-align: center;
 }
 
 .info-table .remove-button button {
-
-    background-color: rgb(255, 86, 86);
-    border: 2px solid red;
-    color: white;
-    border-radius: 6px;
-
+  background-color: rgb(255, 86, 86);
+  border: 2px solid red;
+  color: white;
+  border-radius: 6px;
 }
