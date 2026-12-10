@@ -16,8 +16,6 @@
 
 }
 
-
-
 .game-column-middle {
   position: relative;
   display: flex;
@@ -50,6 +48,10 @@ canvas {
     width: 250px;
     justify-self: center;
   }
+
+.game-column-left {
+    
+}
 
 .chat-button {
     width: 100%;
