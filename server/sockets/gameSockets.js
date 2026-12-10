@@ -9,7 +9,21 @@ function endGame(io, room) {
   const game = rooms.get(room);
   if (!game) return;
   game.turnOrder = null;
-  io.to(room).emit("game-ended", { scores: [...game.scores.values()] });
+  const entries = [...game.scores.entries()];
+  const presentIds = [...game.players.values()].map((player) => player.id);
+  const presentEntries = entries.filter((entry) =>
+    presentIds.includes(entry[0]),
+  );
+  const points = presentEntries.map((entry) => entry[1].points);
+  const maxPoints = Math.max(0, ...points);
+  const winnerEntries = presentEntries.filter(
+    (entry) => entry[1].points === maxPoints,
+  );
+  const winners = winnerEntries.map((entry) => entry[1].username);
+  io.to(room).emit("game-ended", {
+    scores: [...game.scores.values()],
+    winners: winners,
+  });
 }
 
 function startRound(io, room) {
