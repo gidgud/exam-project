@@ -4,6 +4,7 @@ import './lib/styles/tables.css'
 import './lib/styles/columns.css'
 import './lib/styles/page-name.css'
 import './lib/styles/buttons.css'
+import './lib/styles/header.css'
 import App from "./App.svelte";
 
 const app = mount(App, {

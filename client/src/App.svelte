@@ -35,18 +35,21 @@
   }
 </script>
 
-<h1 class="">Draw and Guess</h1>
+
 
 <Router>
+
+  <header>
+
+  <h1 class="app-name">Draw and Guess</h1>
+
   <nav>
     <Link to="/">Home</Link>
 
     {#if $user}
-      <span>Welcome {$user.username} </span>
-      <button onclick={logout}>Logout</button>
       <Link to="/profile">Profile</Link>
       <Link to="/groups">Groups</Link>
-
+      <button class="logout-button" onclick={logout}>Log out</button>
       {#if $user.role === "admin"}
         <Link to="/admin">Admin</Link>
       {/if}
@@ -55,6 +58,8 @@
       <Link to="/signup">Sign Up</Link>
     {/if}
   </nav>
+
+  </header>
 
   <Route path="/"><Home /></Route>
   <Route path="/login"><Login /></Route>
