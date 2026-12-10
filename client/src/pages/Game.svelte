@@ -2,6 +2,7 @@
   import io from "socket.io-client";
   import DrawingCanvas from "../components/DrawingCanvas.svelte";
   import { onDestroy } from "svelte";
+  import { Link } from "svelte-routing";
 
   const socket = io();
   let players = $state([]);
@@ -92,60 +93,50 @@
   }
 </script>
 
-<p class="round-info">{roundInfo}</p>
-
-<div class="game-columns">
-
-<div class="game-column-left">
-
-
-
-<p>Players in lobby</p>
-
-{#if !warning}
-  <ul>
-    {#each players as player (player.id)}
-      <li>{player.username}</li>
-    {/each}
-  </ul>
-{:else}
+{#if warning}
   <p>{warning}</p>
+  <Link to="/groups">Back to groups</Link>
+{:else}
+  <p class="round-info">{roundInfo}</p>
+
+  <div class="game-columns">
+    <div class="game-column-left">
+      <p>Players in lobby</p>
+
+      <ul>
+        {#each players as player (player.id)}
+          <li>{player.username}</li>
+        {/each}
+      </ul>
+
+      {#if !gameRunning}
+        <button onclick={startGame}>Start game</button>
+      {/if}
+
+      <ul>
+        {#each scores as score (score.username)}
+          <li>{score.username}: {score.points}</li>
+        {/each}
+      </ul>
+
+      {#each messages as message, index (index)}
+        <p>{message}</p>
+      {/each}
+    </div>
+
+    <div class="game-column-middle">
+      {#if secondsLeft > 0}
+        <p>{secondsLeft}s left</p>
+      {/if}
+
+      <DrawingCanvas {socket} />
+    </div>
+
+    <div class="game-column-right">
+      <form class="chat-button" onsubmit={guess}>
+        <input bind:value={guessText} />
+        <button type="submit">Send</button>
+      </form>
+    </div>
+  </div>
 {/if}
-
-{#if !gameRunning}
-  <button onclick={startGame}>Start game</button>
-{/if}
-
-<ul>
-  {#each scores as score (score.username)}
-    <li>{score.username}: {score.points}</li>
-  {/each}
-</ul>
-
-{#each messages as message, index (index)}
-  <p>{message}</p>
-{/each}
-
-</div>
-
-<div class="game-column-middle">
-
-
-{#if secondsLeft > 0}
-  <p>{secondsLeft}s left</p>
-{/if}
-
-<DrawingCanvas {socket} />
-
-</div>
-
-<div class="game-column-right">
-
-<form class="chat-button" onsubmit={guess}>
-  <input bind:value={guessText} />
-  <button type="submit">Send</button>
-</form>
-
-</div>
-
-</div>
