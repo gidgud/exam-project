@@ -36,6 +36,20 @@ router.get("/api/groups/:groupId", isAuthenticated, (req, res) => {
 
 router.get("/api/groups/:groupId/users", isAuthenticated, (req, res) => {
   const groupId = Number(req.params.groupId);
+  const userId = Number(req.session.user.id);
+
+  try {
+    const result = db
+      .prepare(`SELECT 1 FROM users_group WHERE group_id = ? AND user_id = ?`)
+      .get(groupId, userId);
+    if (!result) {
+      return res
+        .status(404)
+        .send({ errorMessage: "Group not found or access denied" });
+    }
+  } catch {
+    return res.status(500).send({ errorMessage: "Database error" });
+  }
 
   try {
     const result = db
@@ -100,7 +114,6 @@ router.post("/api/groups", isAuthenticated, (req, res) => {
   let inviteCode;
 
   try {
-    
     inviteCode = generateUniqueInviteCode();
 
     const createGroup = db.transaction(() => {
@@ -167,41 +180,46 @@ router.post("/api/groups/join", isAuthenticated, (req, res) => {
   }
 });
 
-router.post("/api/groups/:groupId/generate-new-invite-code", isAuthenticated, (req, res) => {
+router.post(
+  "/api/groups/:groupId/generate-new-invite-code",
+  isAuthenticated,
+  (req, res) => {
+    const groupId = Number(req.params.groupId);
+    const ownerId = Number(req.session.user.id);
+    let inviteCode;
 
-  const groupId = Number(req.params.groupId);
-  const ownerId = Number(req.session.user.id);
-  let inviteCode;
+    try {
+      inviteCode = generateUniqueInviteCode();
 
-  try {
+      const group = db
+        .prepare("SELECT owner_id FROM groups WHERE id = ?")
+        .get(groupId);
 
-    inviteCode = generateUniqueInviteCode();
+      if (!group) {
+        return res.status(404).send({ errorMessage: "Group not found." });
+      }
 
-    const group = db
-      .prepare("SELECT owner_id FROM groups WHERE id = ?")
-      .get(groupId);
+      if (group.owner_id !== ownerId) {
+        return res.status(403).send({
+          errorMessage: "Not authorized to generate a new invite code.",
+        });
+      }
 
-    if (!group) {
-      return res.status(404).send({ errorMessage: "Group not found." });
+      db.prepare("UPDATE groups SET invite_code = ?  WHERE id = ?").run(
+        inviteCode,
+        groupId,
+      );
+
+      res.status(200).send({ data: inviteCode });
+    } catch {
+      res
+        .status(500)
+        .send({ errorMessage: "Could not generate a new invite code." });
     }
-
-    if (group.owner_id !== ownerId) {
-      return res
-        .status(403)
-        .send({ errorMessage: "Not authorized to generate a new invite code." });
-    }
-
-    db.prepare("UPDATE groups SET invite_code = ?  WHERE id = ?").run(inviteCode, groupId);
-
-    res.status(200).send({ data: inviteCode });
-  } catch {
-    res.status(500).send({ errorMessage: "Could not generate a new invite code." });
-  }
-
-})
+  },
+);
 
 router.delete("/api/groups/:groupId", isAuthenticated, (req, res) => {
-
   const groupId = Number(req.params.groupId);
   const ownerId = Number(req.session.user.id);
 
@@ -229,7 +247,9 @@ router.delete("/api/groups/:groupId", isAuthenticated, (req, res) => {
 });
 
 router.delete(
-  "/api/groups/:groupId/users/:userId", isAuthenticated, (req, res) => {
+  "/api/groups/:groupId/users/:userId",
+  isAuthenticated,
+  (req, res) => {
     const groupId = Number(req.params.groupId);
     const userId = Number(req.params.userId);
     const sessionUserId = Number(req.session.user.id);
@@ -250,12 +270,10 @@ router.delete(
       }
 
       if (userId === group.owner_id) {
-        return res
-          .status(403)
-          .send({
-            errorMessage:
-              "Can't leave group as owner. Must delete group instead.",
-          });
+        return res.status(403).send({
+          errorMessage:
+            "Can't leave group as owner. Must delete group instead.",
+        });
       }
 
       const result = db
