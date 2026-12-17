@@ -6,7 +6,13 @@ import { sendWelcomeEmail } from "../util/mailer.js";
 const router = Router();
 
 router.post("/api/auth/signup", async (req, res) => {
-  const { username, email, password } = req.body ?? {};
+  const { username, email, password, accepted } = req.body ?? {};
+
+  if (accepted !== true) {
+    return res
+      .status(400)
+      .send({ errorMessage: "You must accept the privacy policy!" });
+  }
 
   if (
     typeof username !== "string" ||
