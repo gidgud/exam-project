@@ -12,6 +12,7 @@
   import Groups from "./pages/Groups.svelte";
   import GroupDetails from "./pages/GroupDetails.svelte";
   import Game from "./pages/Game.svelte";
+  import Privacy from "./pages/Privacy.svelte";
 
   onMount(async () => {
     const response = await fetch("/api/auth/me");
@@ -40,6 +41,7 @@
     <h1 class="app-name">Draw and Guess</h1>
 
     <nav>
+      <Link to="/privacy">Privacy Policy</Link>
       {#if $user}
         <Link to="/profile">Profile</Link>
         <Link to="/groups">Groups</Link>
@@ -61,6 +63,7 @@
     {/if}
   </Route>
 
+  <Route path="/privacy"><Privacy /></Route>
   <Route path="/login"><Login /></Route>
   <Route path="/signup"><Signup /></Route>
   <Route path="/profile">

@@ -1,10 +1,12 @@
 <script>
   import { fetchPost } from "../util/fetch.js";
   import { toast } from "svelte-sonner";
+  import { Link } from "svelte-routing";
 
   let username = $state("");
   let email = $state("");
   let password = $state("");
+  let accepted = $state(false);
 
   async function signup(event) {
     event.preventDefault();
@@ -12,6 +14,7 @@
       username,
       email,
       password,
+      accepted,
     });
     if (result.errorMessage) {
       toast.error(result.errorMessage);
@@ -20,6 +23,7 @@
       username = "";
       email = "";
       password = "";
+      accepted = false;
     }
   }
 </script>
@@ -46,5 +50,9 @@
     bind:value={password}
     required
   />
+  <label>
+    <input type="checkbox" bind:checked={accepted} required />
+    I accept the privacy policy (<Link to="/privacy">read more</Link>)
+  </label>
   <button type="submit">Sign up</button>
 </form>
