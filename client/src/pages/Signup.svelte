@@ -1,7 +1,6 @@
 <script>
   import { fetchPost } from "../util/fetch.js";
   import { toast } from "svelte-sonner";
-  import { navigate } from "svelte-routing";
 
   let username = $state("");
   let email = $state("");

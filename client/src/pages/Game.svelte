@@ -138,11 +138,9 @@
 {/if}
 
 <style>
-
   .timer {
     background-color: white;
     padding: 3px;
     border-radius: 6px;
   }
-
 </style>
