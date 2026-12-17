@@ -5,7 +5,7 @@
   import Home from "./pages/Home.svelte";
   import Login from "./pages/Login.svelte";
   import { Toaster, toast } from "svelte-sonner";
-  import { fetchPost, fetchDelete } from "./util/fetch.js";
+  import { fetchPost } from "./util/fetch.js";
   import Signup from "./pages/Signup.svelte";
   import Profile from "./pages/Profile.svelte";
   import Admin from "./pages/Admin.svelte";
@@ -35,27 +35,20 @@
   }
 </script>
 
-
-
 <Router>
-
   <header>
+    <h1 class="app-name">Draw and Guess</h1>
 
-  <h1 class="app-name">Draw and Guess</h1>
-
-  <nav>
-
-    {#if $user}
-      <Link to="/profile">Profile</Link>
-      <Link to="/groups">Groups</Link>
-      <button class="logout-button" onclick={logout}>Log out</button>
-      {#if $user.role === "admin"}
-        <Link to="/admin">Admin</Link>
+    <nav>
+      {#if $user}
+        <Link to="/profile">Profile</Link>
+        <Link to="/groups">Groups</Link>
+        <button class="logout-button" onclick={logout}>Log out</button>
+        {#if $user.role === "admin"}
+          <Link to="/admin">Admin</Link>
+        {/if}
       {/if}
-
-    {/if}
-  </nav>
-
+    </nav>
   </header>
 
   <Route path="/">
@@ -66,7 +59,7 @@
     {:else}
       <Home />
     {/if}
-</Route>
+  </Route>
 
   <Route path="/login"><Login /></Route>
   <Route path="/signup"><Signup /></Route>

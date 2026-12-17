@@ -80,8 +80,8 @@
 
 <canvas
   bind:this={canvas}
-  width="750px"
-  height="550px"
+  width="750"
+  height="550"
   onpointerdown={startDrawing}
   onpointermove={draw}
   onpointerup={stopDrawing}
