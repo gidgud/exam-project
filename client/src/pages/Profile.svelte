@@ -20,6 +20,13 @@
   });
 
   async function deleteUser() {
+    if (
+      !confirm(
+        "Delete your account? All groups you own and the other members scoreboards in them will be deleted aswell.",
+      )
+    ) {
+      return;
+    }
     const result = await fetchDelete("/api/users");
 
     if (result.errorMessage) {
