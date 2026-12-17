@@ -2,7 +2,6 @@ import crypto from "node:crypto";
 import db from "../database/connection.js";
 
 export function generateUniqueInviteCode() {
-    
   let inviteCode;
 
   while (!inviteCode) {
