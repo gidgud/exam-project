@@ -22,6 +22,7 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run format-check
+
   lint-client:
     runs-on: ubuntu-latest
     defaults:
@@ -35,6 +36,7 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run format-check
+
   publish:
     needs: [lint-server, lint-client]
     if: github.event_name == 'push'
@@ -56,3 +58,25 @@ jobs:
           tags: |
             ghcr.io/gidgud/exam-project:latest
             ghcr.io/gidgud/exam-project:${{ github.sha }}
+
+  deploy:
+    needs: [publish]
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://draw.jomsearch.dk
+    concurrency:
+      group: deploy
+      cancel-in-progress: false
+    steps:
+      - name: Set up SSH
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ vars.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          mkdir -p ~/.ssh
+          echo "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          echo "$SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+      - name: Deploy
+        run: ssh -i ~/.ssh/deploy_key ${{ vars.DEPLOY_USER }}@${{ vars.DEPLOY_HOST }}
